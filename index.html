@@ -1,0 +1,2170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stonk Monkeez Swap — Robinhood Chain Terminal</title>
+  <style>
+    :root {
+      --bg: #080c14;
+      --card: #111827;
+      --card-2: #0d1320;
+      --border: #1f2937;
+      --border-hi: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #22c55e;
+      --accent-hi: #4ade80;
+      --accent-dim: rgba(34, 197, 94, 0.14);
+      --danger: #ef4444;
+      --danger-dim: rgba(239, 68, 68, 0.14);
+      --warn: #f59e0b;
+      --warn-dim: rgba(245, 158, 11, 0.14);
+      --radius: 16px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: radial-gradient(circle at top, #102018 0%, var(--bg) 42%);
+      color: var(--text);
+      font-family: var(--sans);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px 14px 36px;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 2px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .logo {
+      width: 36px;
+      height: 36px;
+      flex-shrink: 0;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #16a34a, #4ade80);
+      color: #052e16;
+      font-weight: 900;
+      font-size: 15px;
+      display: grid;
+      place-items: center;
+      font-family: var(--mono);
+      box-shadow: 0 0 18px rgba(34, 197, 94, 0.25);
+    }
+
+    .brand h1 {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+
+    .brand span {
+      font-size: 10px;
+      color: var(--accent-hi);
+      font-family: var(--mono);
+      display: block;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .wallet-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border-hi);
+      border-radius: 12px;
+      padding: 9px 11px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .wallet-btn:hover { border-color: var(--accent); color: var(--accent-hi); }
+    .wallet-btn:active { transform: scale(0.97); }
+
+    .badge {
+      background: var(--accent-dim);
+      color: var(--accent-hi);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      border-radius: 999px;
+      padding: 1px 6px;
+      font-size: 10px;
+      font-family: var(--mono);
+      display: none;
+    }
+    .badge.show { display: inline-block; }
+
+    .connect-btn {
+      background: var(--accent);
+      color: #052e16;
+      border: none;
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .connect-btn:active { transform: scale(0.97); }
+    .connect-btn.connected {
+      background: var(--card);
+      color: var(--accent-hi);
+      border: 1px solid var(--border-hi);
+      font-family: var(--mono);
+      font-size: 11px;
+    }
+
+    /* Card */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .label-row strong { color: var(--text); font-weight: 600; }
+
+    /* Token Input */
+    .token-bar {
+      display: flex;
+      gap: 8px;
+    }
+
+    .input {
+      width: 100%;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--text);
+      padding: 11px 12px;
+      font-size: 13px;
+      font-family: var(--mono);
+      outline: none;
+    }
+    .input:focus { border-color: var(--accent); }
+
+    .mini-btn {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border-hi);
+      border-radius: 12px;
+      padding: 0 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .mini-btn:hover { border-color: var(--accent); color: var(--accent-hi); }
+    .mini-btn:active { transform: scale(0.97); }
+    .mini-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .quick-chips {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .chip-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: var(--mono);
+    }
+    .chip.active, .chip:hover {
+      border-color: var(--accent);
+      color: var(--accent-hi);
+      background: var(--accent-dim);
+    }
+    .chip:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .token-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+
+    .token-pill .sym {
+      font-weight: 800;
+      font-size: 15px;
+      color: var(--text);
+    }
+
+    .token-pill .bal {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Buy / Sell Tabs */
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--card-2);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .mode-tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 10px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .mode-tab.buy.active { background: var(--accent); color: #052e16; }
+    .mode-tab.sell.active { background: var(--danger); color: #fff; }
+
+    /* Amount Input */
+    .amount-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .amount-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .amount-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 26px;
+      font-weight: 800;
+      font-family: var(--mono);
+      outline: none;
+    }
+    .amount-input::placeholder { color: #334155; }
+
+    .base-select {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border-hi);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-weight: 800;
+      font-size: 13px;
+      font-family: var(--mono);
+      cursor: pointer;
+    }
+
+    .presets {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .preset-btn {
+      background: var(--card);
+      border: 1px solid var(--border-hi);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 4px;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: var(--mono);
+      cursor: pointer;
+    }
+    .preset-btn:hover { border-color: var(--accent); color: var(--accent-hi); }
+    .preset-btn:active { transform: scale(0.97); }
+
+    .slippage-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Quote Summary */
+    .quote-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 12px;
+    }
+
+    .quote-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      color: var(--muted);
+    }
+
+    .quote-line strong {
+      color: var(--text);
+      font-family: var(--mono);
+      text-align: right;
+    }
+
+    .quote-out {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--accent-hi);
+      font-family: var(--mono);
+    }
+
+    /* Alerts */
+    .alert {
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12px;
+      line-height: 1.45;
+      display: none;
+      word-break: break-word;
+    }
+    .alert.show { display: block; }
+    .alert.error {
+      background: var(--danger-dim);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fecaca;
+    }
+    .alert.warn {
+      background: var(--warn-dim);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fde68a;
+    }
+    .alert.success {
+      background: var(--accent-dim);
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      color: #bbf7d0;
+    }
+    .alert a { color: inherit; font-weight: 800; text-decoration: underline; }
+
+    /* Primary CTA */
+    .swap-btn {
+      width: 100%;
+      background: var(--accent);
+      color: #052e16;
+      border: none;
+      border-radius: 14px;
+      padding: 15px;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      letter-spacing: 0.01em;
+    }
+    .swap-btn.sell-cta { background: var(--danger); color: #fff; }
+    .swap-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .swap-btn:active:not(:disabled) { transform: scale(0.98); }
+
+    .footer {
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+      padding-top: 4px;
+      line-height: 1.5;
+    }
+    .footer span { color: var(--accent-hi); font-family: var(--mono); }
+
+    /* =====================================================================
+       MY WALLET / DUST SWEEPER DRAWER
+       ===================================================================== */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+    }
+    .drawer-backdrop.open { display: flex; }
+
+    @media (min-width: 540px) {
+      .drawer-backdrop { align-items: center; padding: 16px; }
+    }
+
+    .drawer {
+      width: 100%;
+      max-width: 460px;
+      max-height: 86dvh;
+      background: var(--card);
+      border: 1px solid var(--border-hi);
+      border-radius: 20px 20px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.55);
+    }
+
+    @media (min-width: 540px) {
+      .drawer { border-radius: 20px; }
+    }
+
+    .drawer-head {
+      padding: 14px 16px 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .drawer-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .drawer-title-row h2 {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .drawer-head-btns {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border-hi);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .icon-btn:hover { border-color: var(--accent); color: var(--accent-hi); }
+    .icon-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .drawer-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .drawer-sub {
+      font-size: 11px;
+      color: var(--muted);
+      font-family: var(--mono);
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .drawer-empty {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      padding: 36px 16px;
+      line-height: 1.5;
+    }
+
+    .dust-row {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .dust-row.swept {
+      opacity: 0.65;
+      border-color: rgba(34, 197, 94, 0.35);
+    }
+
+    .dust-main {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .dust-check {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .dust-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .dust-sym-line {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .dust-sym {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .dust-addr {
+      font-size: 10px;
+      font-family: var(--mono);
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .dust-bal-line {
+      font-size: 12px;
+      font-family: var(--mono);
+      color: var(--muted);
+      margin-top: 2px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .dust-bal-line strong { color: var(--text); font-weight: 600; }
+
+    .dust-actions {
+      display: flex;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .row-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border-hi);
+      border-radius: 9px;
+      padding: 6px 9px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .row-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent-hi); }
+    .row-btn.sweep {
+      background: var(--danger-dim);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fecaca;
+    }
+    .row-btn.sweep:hover:not(:disabled) {
+      background: var(--danger);
+      color: #fff;
+    }
+    .row-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .dust-status {
+      font-size: 11px;
+      font-family: var(--mono);
+      padding-left: 28px;
+      color: var(--muted);
+    }
+    .dust-status.ok { color: var(--accent-hi); }
+    .dust-status.err { color: #fca5a5; }
+    .dust-status.run { color: #fde68a; }
+    .dust-status a { color: inherit; font-weight: 800; text-decoration: underline; margin-left: 6px; }
+
+    .drawer-foot {
+      border-top: 1px solid var(--border);
+      padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: var(--card);
+    }
+
+    .foot-btns {
+      display: flex;
+      gap: 8px;
+    }
+
+    .stop-btn {
+      background: var(--card-2);
+      color: #fecaca;
+      border: 1px solid rgba(239, 68, 68, 0.55);
+      border-radius: 12px;
+      padding: 0 16px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: none;
+    }
+    .stop-btn.show { display: block; }
+    .stop-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo">SM</div>
+        <div>
+          <h1>Stonk Monkeez</h1>
+          <span>ROBINHOOD CHAIN • 4663</span>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button id="walletBtn" class="wallet-btn" type="button">
+          Dust <span id="dustBadge" class="badge">0</span>
+        </button>
+        <button id="connectBtn" class="connect-btn" type="button">Connect</button>
+      </div>
+    </header>
+
+    <!-- Token Selector Card -->
+    <section class="card">
+      <div class="label-row">
+        <strong>Target Token (ERC-20)</strong>
+        <button id="shareBtn" class="chip" type="button">Copy Share Link</button>
+      </div>
+
+      <div class="token-bar">
+        <input id="tokenInput" class="input" type="text" spellcheck="false" autocomplete="off"
+          placeholder="Paste 0x token contract address..." />
+        <button id="loadTokenBtn" class="mini-btn" type="button">Load</button>
+      </div>
+
+      <div class="quick-chips">
+        <div class="chip-group">
+          <button class="chip" type="button" data-quick="0x5fc5360d0400a0fd4f2af552add042d716f1d168">USDG</button>
+          <button id="openSweeperChip" class="chip" type="button">Scan My Wallet ↗</button>
+        </div>
+        <span id="tokenStatus" style="font-size:11px;color:var(--muted);font-family:var(--mono);">Crypto pairs only</span>
+      </div>
+
+      <div id="tokenPill" class="token-pill" style="display:none;">
+        <div>
+          <div class="sym" id="tokenSym">—</div>
+          <div class="bal" id="tokenAddrShort">0x...</div>
+        </div>
+        <div style="text-align:right;">
+          <div class="bal">Your Balance</div>
+          <div class="sym" style="font-size:14px;font-family:var(--mono);" id="tokenBal">0</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Trade Card -->
+    <section class="card">
+      <div class="mode-tabs">
+        <button id="tabBuy" class="mode-tab buy active" type="button">BUY</button>
+        <button id="tabSell" class="mode-tab sell" type="button">SELL / SWEEP</button>
+      </div>
+
+      <div class="amount-box">
+        <div class="label-row">
+          <span id="spendLabel">Spend ETH</span>
+          <span id="baseBalLabel" style="font-family:var(--mono);">Bal: —</span>
+        </div>
+
+        <div class="amount-row">
+          <input id="amountInput" class="amount-input" type="text" inputmode="decimal" placeholder="0.00" />
+          <select id="baseSelect" class="base-select" aria-label="Base Currency">
+            <option value="ETH">ETH</option>
+            <option value="USDG">USDG</option>
+          </select>
+        </div>
+
+        <div id="presets" class="presets"></div>
+      </div>
+
+      <div class="slippage-row">
+        <span style="font-size:12px;color:var(--muted);">Max Slippage</span>
+        <div class="chip-group" id="slippageGroup">
+          <button class="chip" type="button" data-bps="50">0.5%</button>
+          <button class="chip active" type="button" data-bps="100">1%</button>
+          <button class="chip" type="button" data-bps="300">3%</button>
+          <button class="chip" type="button" data-bps="500">5%</button>
+        </div>
+      </div>
+
+      <!-- Quote Box -->
+      <div class="quote-box">
+        <div class="quote-line">
+          <span>You Receive (Est.)</span>
+          <span id="quoteOut" class="quote-out">—</span>
+        </div>
+        <div class="quote-line">
+          <span>Min Received</span>
+          <strong id="quoteMinOut">—</strong>
+        </div>
+        <div class="quote-line">
+          <span>USD Value</span>
+          <strong id="quoteUsd">—</strong>
+        </div>
+        <div class="quote-line">
+          <span>Price Impact</span>
+          <strong id="quoteImpact">—</strong>
+        </div>
+        <div class="quote-line">
+          <span>Route / Fee</span>
+          <strong id="quoteMeta">0.50% terminal fee</strong>
+        </div>
+      </div>
+
+      <div id="warnBox" class="alert warn"></div>
+      <div id="errorBox" class="alert error"></div>
+      <div id="statusBox" class="alert success"></div>
+
+      <button id="swapBtn" class="swap-btn" type="button" disabled>Enter an amount</button>
+    </section>
+
+    <footer class="footer">
+      Non-custodial • Powered by <span>Blockhash / Mancer</span><br />
+      Tokenized stocks are blocked on this terminal.
+    </footer>
+  </main>
+
+  <!-- My Wallet / Dust Sweeper Drawer -->
+  <div id="drawerBackdrop" class="drawer-backdrop" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+    <div class="drawer">
+      <div class="drawer-head">
+        <div class="drawer-title-row">
+          <h2 id="drawerTitle">Wallet Dust Sweeper</h2>
+          <div class="drawer-head-btns">
+            <button id="dustRefreshBtn" class="icon-btn" type="button">Refresh</button>
+            <button id="drawerCloseBtn" class="icon-btn" type="button" aria-label="Close drawer">✕</button>
+          </div>
+        </div>
+
+        <div class="drawer-controls">
+          <div class="chip-group" id="dustFilterGroup">
+            <button class="chip active" type="button" data-filter="all">All</button>
+            <button class="chip" type="button" data-filter="5">&lt;$5</button>
+            <button class="chip" type="button" data-filter="20">&lt;$20</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="drawer-sub">Into</span>
+            <select id="dustDestSelect" class="base-select" style="padding:4px 8px;font-size:11px;" aria-label="Sweep destination">
+              <option value="ETH">ETH</option>
+              <option value="USDG">USDG</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="drawer-controls">
+          <span id="dustMetaLabel" class="drawer-sub">Slippage: 1% • 0.50% fee</span>
+          <button id="dustSelectAllBtn" class="chip" type="button">Select All</button>
+        </div>
+      </div>
+
+      <div id="drawerBody" class="drawer-body">
+        <div class="drawer-empty">Connect your wallet to scan ERC-20 tokens.</div>
+      </div>
+
+      <div class="drawer-foot">
+        <div id="dustBanner" class="alert"></div>
+        <div class="foot-btns">
+          <button id="sweepSelectedBtn" class="swap-btn sell-cta" style="padding:13px;font-size:14px;" type="button" disabled>
+            Select tokens to sweep
+          </button>
+          <button id="stopSweepBtn" class="stop-btn" type="button">Stop</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CONFIGURATION (Pre-wired to your live Cloudflare Worker)
+    // =========================================================================
+    const WORKER_URL = "https://stonk-monkeez-swap-worker.barani-b85.workers.dev";
+    const CHAIN_ID_DEC = 4663;
+    const CHAIN_ID_HEX = "0x1237";
+    const RPC_URL = "https://rpc.mainnet.chain.robinhood.com";
+    const EXPLORER_URL = "https://robinhoodchain.blockscout.com";
+
+    // Optional: once verified on a live quote, add the lowercase Mancer router address(es) here
+    const ALLOWED_SPENDERS = new Set([
+      // "0x...",
+    ]);
+
+    // Skip automatic dust sweeps above 10% price impact so user can inspect via Load
+    const MAX_SWEEP_PRICE_IMPACT_BPS = 1000;
+
+    const APPROVE_CALLDATA_RE = /^0x095ea7b3[0-9a-f]{128}$/;
+    const ZERO_PAD_12_BYTES = "000000000000000000000000";
+    const WETH_ADDR = "0x0bd7d308f8e1639fab988df18a8011f41eacad73";
+
+    const BASES = {
+      ETH: {
+        symbol: "ETH",
+        address: "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        decimals: 18,
+        presets: ["0.005", "0.01", "0.05", "0.1"],
+      },
+      USDG: {
+        symbol: "USDG",
+        address: "0x5fc5360d0400a0fd4f2af552add042d716f1d168",
+        decimals: 6,
+        presets: ["5", "10", "25", "50"],
+      },
+    };
+
+    // =========================================================================
+    // APP STATE
+    // =========================================================================
+    const state = {
+      account: null,
+      mode: "buy", // "buy" | "sell"
+      baseKey: "ETH", // "ETH" | "USDG"
+      slippageBps: 100,
+      baseBalances: { ETH: 0n, USDG: 0n },
+      target: {
+        address: BASES.USDG.address,
+        symbol: "USDG",
+        decimals: 6,
+        balance: 0n,
+      },
+      exactAmountInRaw: null,
+      quote: null,
+      quoteTimer: null,
+      quoteSeq: 0,
+      tokenLoadSeq: 0,
+      busy: false,
+
+      // Dust sweeper state
+      drawerOpen: false,
+      dustLoading: false,
+      dustLoaded: false,
+      dustError: null,
+      dustFilter: "all", // "all" | "5" | "20"
+      dustDestKey: "ETH",
+      dustTokens: [],
+      dustSelected: new Set(),
+      dustStatus: new Map(), // addr -> { kind: "run"|"ok"|"err"|"idle", text, txHash? }
+      stopSweep: false,
+    };
+
+    // DOM refs
+    const $ = (id) => document.getElementById(id);
+    const connectBtn = $("connectBtn");
+    const walletBtn = $("walletBtn");
+    const dustBadge = $("dustBadge");
+    const openSweeperChip = $("openSweeperChip");
+    const tokenInput = $("tokenInput");
+    const loadTokenBtn = $("loadTokenBtn");
+    const shareBtn = $("shareBtn");
+    const tokenStatus = $("tokenStatus");
+    const tokenPill = $("tokenPill");
+    const tokenSym = $("tokenSym");
+    const tokenAddrShort = $("tokenAddrShort");
+    const tokenBal = $("tokenBal");
+    const tabBuy = $("tabBuy");
+    const tabSell = $("tabSell");
+    const spendLabel = $("spendLabel");
+    const baseBalLabel = $("baseBalLabel");
+    const amountInput = $("amountInput");
+    const baseSelect = $("baseSelect");
+    const presetsEl = $("presets");
+    const quoteOut = $("quoteOut");
+    const quoteMinOut = $("quoteMinOut");
+    const quoteUsd = $("quoteUsd");
+    const quoteImpact = $("quoteImpact");
+    const quoteMeta = $("quoteMeta");
+    const warnBox = $("warnBox");
+    const errorBox = $("errorBox");
+    const statusBox = $("statusBox");
+    const swapBtn = $("swapBtn");
+
+    // Drawer refs
+    const drawerBackdrop = $("drawerBackdrop");
+    const drawerCloseBtn = $("drawerCloseBtn");
+    const dustRefreshBtn = $("dustRefreshBtn");
+    const dustDestSelect = $("dustDestSelect");
+    const dustMetaLabel = $("dustMetaLabel");
+    const dustSelectAllBtn = $("dustSelectAllBtn");
+    const drawerBody = $("drawerBody");
+    const dustBanner = $("dustBanner");
+    const sweepSelectedBtn = $("sweepSelectedBtn");
+    const stopSweepBtn = $("stopSweepBtn");
+
+    // =========================================================================
+    // ZERO-DEPENDENCY BIGINT, FORMATTING, VALIDATION & RPC HELPERS
+    // =========================================================================
+    function isAddress(a) {
+      return /^0x[a-fA-F0-9]{40}$/.test((a || "").trim());
+    }
+
+    function isTxHash(h) {
+      return /^0x[a-fA-F0-9]{64}$/.test((h || "").trim());
+    }
+
+    function shortAddr(a) {
+      return a ? `${a.slice(0, 6)}...${a.slice(-4)}` : "";
+    }
+
+    function formatUsd(val) {
+      if (val === null || val === undefined || Number.isNaN(Number(val))) return "Unpriced";
+      const n = Number(val);
+      if (n > 0 && n < 0.01) return "<$0.01";
+      return `$${n.toFixed(2)}`;
+    }
+
+    function parseUnits(str, decimals) {
+      const clean = (str || "").trim();
+      if (!/^\d*\.?\d*$/.test(clean) || clean === "" || clean === ".") return 0n;
+      const [whole = "0", frac = ""] = clean.split(".");
+      const fracPadded = frac.slice(0, decimals).padEnd(decimals, "0");
+      return BigInt(whole || "0") * 10n ** BigInt(decimals) + BigInt(fracPadded || "0");
+    }
+
+    function formatUnits(raw, decimals, maxFrac = 6) {
+      const val = typeof raw === "bigint" ? raw : BigInt(raw || "0");
+      const base = 10n ** BigInt(decimals);
+      const whole = val / base;
+      const rem = val % base;
+      if (rem === 0n) return whole.toString();
+      const fracStr = rem.toString().padStart(decimals, "0").slice(0, maxFrac).replace(/0+$/, "");
+      if (!fracStr) return whole > 0n ? whole.toString() : `<0.${"0".repeat(Math.max(0, maxFrac - 1))}1`;
+      return `${whole}.${fracStr}`;
+    }
+
+    function formatIntegratorFee(quote, inMeta, outMeta) {
+      const integ = quote?.fees?.integrator;
+      if (!integ || !/^\d+$/.test(String(integ.amount || ""))) {
+        return "0.50% fee";
+      }
+      const feeToken = (integ.token || "").toLowerCase();
+      let decimals = null;
+      let symbol = "";
+      if (feeToken === BASES.ETH.address) { decimals = 18; symbol = "ETH"; }
+      else if (feeToken === WETH_ADDR) { decimals = 18; symbol = "WETH"; }
+      else if (feeToken === BASES.USDG.address) { decimals = 6; symbol = "USDG"; }
+      else if (feeToken === inMeta.address.toLowerCase()) { decimals = inMeta.decimals; symbol = inMeta.symbol; }
+      else if (feeToken === outMeta.address.toLowerCase()) { decimals = outMeta.decimals; symbol = outMeta.symbol; }
+
+      const bpsPct = integ.bps ? `${(Number(integ.bps) / 100).toFixed(2)}%` : "0.50%";
+      if (decimals === null) return `${bpsPct} fee`;
+      return `${formatUnits(integ.amount, decimals, 5)} ${symbol} (${bpsPct})`;
+    }
+
+    function checkApprovals(txs, tokenIn, amountIn) {
+      const expectedToken = tokenIn.toLowerCase();
+      for (const tx of txs) {
+        if (!tx || typeof tx.to !== "string" || !isAddress(tx.to)) {
+          throw new Error("Invalid transaction target — swap blocked.");
+        }
+        const d = typeof tx.data === "string" ? tx.data.trim().toLowerCase() : "";
+        const isApproveSelector = d.startsWith("0x095ea7b3");
+        if (tx.type !== "approval" && !isApproveSelector) continue;
+
+        if (
+          !APPROVE_CALLDATA_RE.test(d) ||
+          d.slice(10, 34) !== ZERO_PAD_12_BYTES ||
+          tx.to.toLowerCase() !== expectedToken
+        ) {
+          throw new Error("Unexpected approval transaction — swap blocked.");
+        }
+        if (expectedToken === BASES.ETH.address || BigInt(tx.value || "0") !== 0n) {
+          throw new Error("Unexpected approval value — swap blocked.");
+        }
+        const spender = "0x" + d.slice(34, 74);
+        if (ALLOWED_SPENDERS.size > 0 && !ALLOWED_SPENDERS.has(spender)) {
+          throw new Error("Unrecognized approval spender — swap blocked.");
+        }
+        const approvedAmount = BigInt("0x" + d.slice(74, 138));
+        if (approvedAmount > amountIn) {
+          throw new Error("Approval exceeds swap amount — swap blocked.");
+        }
+      }
+    }
+
+    function toHexQty(val) {
+      if (val === null || val === undefined || val === "") return "0x0";
+      const s = String(val).trim();
+      if (s.startsWith("0x")) return s;
+      return "0x" + BigInt(s).toString(16);
+    }
+
+    async function rpcCall(method, params = []) {
+      const res = await fetch(RPC_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
+      });
+      const json = await res.json();
+      if (json.error) throw new Error(json.error.message || "RPC error");
+      return json.result;
+    }
+
+    function decodeAbiString(hex) {
+      if (!hex || hex === "0x") return "";
+      const clean = hex.slice(2);
+      if (clean.length >= 128) {
+        const len = parseInt(clean.slice(64, 128), 16);
+        if (len > 0 && len < 64 && clean.length >= 128 + len * 2) {
+          const bytes = new Uint8Array(len);
+          for (let i = 0; i < len; i++) {
+            bytes[i] = parseInt(clean.slice(128 + i * 2, 130 + i * 2), 16);
+          }
+          return new TextDecoder().decode(bytes).replace(/\0/g, "").trim();
+        }
+      }
+      const bytes = [];
+      for (let i = 0; i < Math.min(clean.length, 64); i += 2) {
+        const b = parseInt(clean.slice(i, i + 2), 16);
+        if (b !== 0) bytes.push(b);
+      }
+      return new TextDecoder().decode(new Uint8Array(bytes)).trim();
+    }
+
+    async function fetchErc20Meta(addr) {
+      const [decHex, symHex] = await Promise.all([
+        rpcCall("eth_call", [{ to: addr, data: "0x313ce567" }, "latest"]),
+        rpcCall("eth_call", [{ to: addr, data: "0x95d89b41" }, "latest"]),
+      ]);
+      const decimals = decHex && decHex !== "0x" ? parseInt(decHex, 16) : 18;
+      const symbol = decodeAbiString(symHex) || "TOKEN";
+      return { decimals, symbol };
+    }
+
+    async function fetchErc20Balance(tokenAddr, walletAddr) {
+      if (!walletAddr) return 0n;
+      const padded = walletAddr.toLowerCase().replace("0x", "").padStart(64, "0");
+      const hex = await rpcCall("eth_call", [{ to: tokenAddr, data: "0x70a08231" + padded }, "latest"]);
+      return hex && hex !== "0x" ? BigInt(hex) : 0n;
+    }
+
+    async function refreshBalances() {
+      if (!state.account) return;
+      try {
+        const [ethHex, usdgBal, targetBal] = await Promise.all([
+          rpcCall("eth_getBalance", [state.account, "latest"]),
+          fetchErc20Balance(BASES.USDG.address, state.account),
+          fetchErc20Balance(state.target.address, state.account),
+        ]);
+        state.baseBalances.ETH = BigInt(ethHex || "0x0");
+        state.baseBalances.USDG = usdgBal;
+        state.target.balance = targetBal;
+        renderBalances();
+      } catch (e) {
+        console.warn("Balance refresh failed:", e);
+      }
+    }
+
+    async function waitForReceipt(txHash) {
+      for (let i = 0; i < 60; i++) {
+        const receipt = await rpcCall("eth_getTransactionReceipt", [txHash]);
+        if (receipt) {
+          if (receipt.status === "0x0") throw new Error("Transaction reverted onchain.");
+          return receipt;
+        }
+        await new Promise((r) => setTimeout(r, 1500));
+      }
+      throw new Error("Timed out waiting for confirmation.");
+    }
+
+    // =========================================================================
+    // SAFE ALERTS (DOM-only, zero innerHTML injection)
+    // =========================================================================
+    function showAlertText(el, msg, variantClass) {
+      if (variantClass) el.className = `alert ${variantClass} show`;
+      else el.classList.add("show");
+      el.textContent = msg;
+    }
+
+    function showTxSuccess(el, msg, txHash) {
+      el.textContent = "";
+      el.appendChild(document.createTextNode(msg + " "));
+      if (isTxHash(txHash)) {
+        const a = document.createElement("a");
+        a.href = `${EXPLORER_URL}/tx/${txHash}`;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.textContent = "View on Blockscout ↗";
+        el.appendChild(a);
+      }
+      el.classList.add("show");
+    }
+
+    function hideAlerts() {
+      errorBox.classList.remove("show");
+      statusBox.classList.remove("show");
+      warnBox.classList.remove("show");
+    }
+
+    function hideDustBanner() {
+      dustBanner.className = "alert";
+      dustBanner.textContent = "";
+    }
+
+    // =========================================================================
+    // WALLET & NETWORK
+    // =========================================================================
+    async function ensureRobinhoodChain() {
+      if (!window.ethereum) throw new Error("No EVM wallet found. Open inside MetaMask, Rabby, or Robinhood Wallet.");
+      const currentChain = await window.ethereum.request({ method: "eth_chainId" });
+      if (parseInt(currentChain, 16) === CHAIN_ID_DEC) return;
+      try {
+        await window.ethereum.request({
+          method: "wallet_switchEthereumChain",
+          params: [{ chainId: CHAIN_ID_HEX }],
+        });
+      } catch (err) {
+        if (err.code === 4902) {
+          await window.ethereum.request({
+            method: "wallet_addEthereumChain",
+            params: [{
+              chainId: CHAIN_ID_HEX,
+              chainName: "Robinhood Chain",
+              nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 },
+              rpcUrls: [RPC_URL],
+              blockExplorerUrls: [EXPLORER_URL],
+            }],
+          });
+        } else {
+          throw err;
+        }
+      }
+    }
+
+    function resetDustState() {
+      state.dustTokens = [];
+      state.dustLoaded = false;
+      state.dustError = null;
+      state.dustSelected.clear();
+      state.dustStatus.clear();
+      dustBadge.classList.remove("show");
+      hideDustBanner();
+    }
+
+    async function connectWallet() {
+      hideAlerts();
+      try {
+        if (!window.ethereum) {
+          showAlertText(errorBox, "No wallet detected. Open this page in MetaMask, Rabby, or Robinhood Wallet browser.");
+          return false;
+        }
+        const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
+        await ensureRobinhoodChain();
+        state.account = accounts[0];
+        connectBtn.textContent = shortAddr(state.account);
+        connectBtn.classList.add("connected");
+        invalidateQuote();
+        resetDustState();
+        await refreshBalances();
+        scheduleQuote();
+        if (state.drawerOpen) loadDustBalances();
+        return true;
+      } catch (err) {
+        showAlertText(errorBox, err.message || "Wallet connection failed.");
+        return false;
+      }
+    }
+
+    // =========================================================================
+    // MAIN TERMINAL: TOKEN LOADING & UI
+    // =========================================================================
+    async function loadToken(rawAddr, { switchToSellMax = false } = {}) {
+      const addr = (rawAddr || "").trim().toLowerCase();
+      if (!isAddress(addr)) {
+        showAlertText(errorBox, "Paste a valid 0x ERC-20 token contract address.");
+        return;
+      }
+      const loadSeq = ++state.tokenLoadSeq;
+      invalidateQuote();
+      resetQuoteDisplay();
+      hideAlerts();
+      tokenStatus.textContent = "Loading token...";
+      try {
+        const meta = await fetchErc20Meta(addr);
+        if (loadSeq !== state.tokenLoadSeq) return;
+        state.target = {
+          address: addr,
+          symbol: meta.symbol,
+          decimals: meta.decimals,
+          balance: 0n,
+        };
+        invalidateQuote();
+        tokenInput.value = addr;
+        tokenSym.textContent = meta.symbol;
+        tokenAddrShort.textContent = shortAddr(addr);
+        tokenPill.style.display = "flex";
+        tokenStatus.textContent = `${meta.symbol} (${meta.decimals} dec)`;
+
+        if (addr === BASES.USDG.address && state.baseKey === "USDG") {
+          state.baseKey = "ETH";
+          baseSelect.value = "ETH";
+        }
+
+        const u = new URL(window.location.href);
+        u.searchParams.set("token", addr);
+        window.history.replaceState({}, "", u);
+
+        await refreshBalances();
+        if (loadSeq !== state.tokenLoadSeq) return;
+
+        if (switchToSellMax) {
+          state.mode = "sell";
+          state.baseKey = state.dustDestKey;
+          baseSelect.value = state.baseKey;
+          state.exactAmountInRaw = state.target.balance;
+          amountInput.value = formatUnits(state.target.balance, state.target.decimals, 6);
+        }
+
+        renderModeUI();
+        scheduleQuote(switchToSellMax ? 0 : 380);
+      } catch {
+        if (loadSeq !== state.tokenLoadSeq) return;
+        tokenStatus.textContent = "Load failed";
+        showAlertText(errorBox, "Could not read ERC-20 metadata. Verify this is a valid token on Robinhood Chain.");
+      }
+    }
+
+    function renderBalances() {
+      tokenBal.textContent = `${formatUnits(state.target.balance, state.target.decimals, 4)} ${state.target.symbol}`;
+      if (state.mode === "buy") {
+        const b = BASES[state.baseKey];
+        baseBalLabel.textContent = `Bal: ${formatUnits(state.baseBalances[state.baseKey], b.decimals, 5)} ${b.symbol}`;
+      } else {
+        baseBalLabel.textContent = `Bal: ${formatUnits(state.target.balance, state.target.decimals, 5)} ${state.target.symbol}`;
+      }
+    }
+
+    function renderModeUI() {
+      const isBuy = state.mode === "buy";
+      tabBuy.classList.toggle("active", isBuy);
+      tabSell.classList.toggle("active", !isBuy);
+      swapBtn.classList.toggle("sell-cta", !isBuy);
+
+      spendLabel.textContent = isBuy
+        ? `Spend ${state.baseKey} → Buy ${state.target.symbol}`
+        : `Sell ${state.target.symbol} → Receive ${state.baseKey}`;
+      baseSelect.title = isBuy ? "Currency to spend" : "Currency to receive";
+
+      presetsEl.textContent = "";
+      if (isBuy) {
+        BASES[state.baseKey].presets.forEach((amt) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "preset-btn";
+          btn.textContent = state.baseKey === "USDG" ? `$${amt}` : `${amt}`;
+          btn.onclick = () => {
+            state.exactAmountInRaw = null;
+            amountInput.value = amt;
+            scheduleQuote(0);
+          };
+          presetsEl.appendChild(btn);
+        });
+      } else {
+        [25, 50, 75, 100].forEach((pct) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "preset-btn";
+          btn.textContent = `${pct}%`;
+          btn.onclick = () => {
+            if (!state.account) {
+              showAlertText(errorBox, "Connect your wallet to use balance % presets.");
+              return;
+            }
+            const raw = pct === 100 ? state.target.balance : (state.target.balance * BigInt(pct)) / 100n;
+            state.exactAmountInRaw = raw;
+            amountInput.value = formatUnits(raw, state.target.decimals, 6);
+            scheduleQuote(0);
+          };
+          presetsEl.appendChild(btn);
+        });
+      }
+
+      renderBalances();
+      updateSwapButton();
+      updateDustMetaLabel();
+    }
+
+    // =========================================================================
+    // MAIN TERMINAL: QUOTING & EXECUTION
+    // =========================================================================
+    function invalidateQuote() {
+      state.quoteSeq += 1;
+      clearTimeout(state.quoteTimer);
+      state.quote = null;
+      updateSwapButton();
+    }
+
+    function getPairAndRawAmount() {
+      const base = BASES[state.baseKey];
+      const targetMeta = {
+        address: state.target.address,
+        decimals: state.target.decimals,
+        symbol: state.target.symbol,
+      };
+      const isBuy = state.mode === "buy";
+      const inMeta = isBuy ? base : targetMeta;
+      const outMeta = isBuy ? targetMeta : base;
+
+      const amountInRaw =
+        state.exactAmountInRaw !== null
+          ? state.exactAmountInRaw
+          : parseUnits(amountInput.value, inMeta.decimals);
+
+      return {
+        tokenIn: inMeta.address,
+        tokenOut: outMeta.address,
+        amountInRaw,
+        inMeta,
+        outMeta,
+        outDecimals: outMeta.decimals,
+        outSymbol: outMeta.symbol,
+      };
+    }
+
+    function isQuoteFreshForCurrentInput() {
+      const m = state.quote?._meta;
+      if (!m || !state.account) return false;
+      const { tokenIn, tokenOut, amountInRaw } = getPairAndRawAmount();
+      return (
+        typeof m.account === "string" &&
+        m.account.toLowerCase() === state.account.toLowerCase() &&
+        m.tokenIn === tokenIn.toLowerCase() &&
+        m.tokenOut === tokenOut.toLowerCase() &&
+        m.amountIn === amountInRaw.toString()
+      );
+    }
+
+    function scheduleQuote(delay = 380) {
+      invalidateQuote();
+      const { amountInRaw } = getPairAndRawAmount();
+      if (amountInRaw <= 0n) {
+        resetQuoteDisplay();
+        return;
+      }
+      quoteOut.textContent = "Quoting...";
+      quoteMinOut.textContent = "—";
+      state.quoteTimer = setTimeout(fetchQuote, delay);
+    }
+
+    function resetQuoteDisplay() {
+      quoteOut.textContent = "—";
+      quoteMinOut.textContent = "—";
+      quoteUsd.textContent = "—";
+      quoteImpact.textContent = "—";
+      quoteMeta.textContent = "0.50% terminal fee";
+      warnBox.classList.remove("show");
+    }
+
+    async function requestWorkerQuote({ tokenIn, tokenOut, amountIn, taker }) {
+      const params = new URLSearchParams({
+        tokenIn,
+        tokenOut,
+        amountIn: amountIn.toString(),
+        slippageBps: String(state.slippageBps),
+      });
+      if (taker) params.set("taker", taker);
+      const res = await fetch(`${WORKER_URL}/api/quote?${params.toString()}`);
+      let data;
+      try {
+        data = await res.json();
+      } catch {
+        throw new Error("Quote server returned an invalid response.");
+      }
+      if (!res.ok || data.error || data.routeFound === false) {
+        throw new Error(data.error || "No liquidity / unswappable token.");
+      }
+      return data;
+    }
+
+    async function fetchQuote() {
+      hideAlerts();
+      const seq = state.quoteSeq;
+      const reqAccount = state.account;
+      const { tokenIn, tokenOut, amountInRaw, inMeta, outMeta } = getPairAndRawAmount();
+
+      if (amountInRaw <= 0n) {
+        resetQuoteDisplay();
+        updateSwapButton();
+        return;
+      }
+
+      if (tokenIn.toLowerCase() === tokenOut.toLowerCase()) {
+        state.quote = null;
+        resetQuoteDisplay();
+        showAlertText(errorBox, "Input and output token are the same. Switch base currency (ETH / USDG).");
+        updateSwapButton();
+        return;
+      }
+
+      try {
+        const data = await requestWorkerQuote({
+          tokenIn,
+          tokenOut,
+          amountIn: amountInRaw,
+          taker: reqAccount,
+        });
+        if (seq !== state.quoteSeq) return;
+
+        state.quote = {
+          ...data,
+          _meta: {
+            account: reqAccount,
+            tokenIn: tokenIn.toLowerCase(),
+            tokenOut: tokenOut.toLowerCase(),
+            amountIn: amountInRaw.toString(),
+          },
+        };
+
+        quoteOut.textContent = `${formatUnits(data.amountOut, outMeta.decimals, 6)} ${outMeta.symbol}`;
+        if (
+          data.minAmountOut !== null &&
+          data.minAmountOut !== undefined &&
+          /^\d+$/.test(String(data.minAmountOut))
+        ) {
+          quoteMinOut.textContent = `${formatUnits(data.minAmountOut, outMeta.decimals, 6)} ${outMeta.symbol}`;
+        } else {
+          quoteMinOut.textContent = reqAccount ? "Not provided" : "Connect wallet";
+        }
+        quoteUsd.textContent = data.amountOutUsd ? formatUsd(data.amountOutUsd) : "—";
+        quoteImpact.textContent =
+          data.priceImpactBps !== null && data.priceImpactBps !== undefined
+            ? `${(Number(data.priceImpactBps) / 100).toFixed(2)}%`
+            : "—";
+
+        const venue = data.route?.[0]?.venue || "Mancer";
+        quoteMeta.textContent = `${venue} • ${formatIntegratorFee(data, inMeta, outMeta)}`;
+
+        if (Array.isArray(data.warnings) && data.warnings.length > 0) {
+          showAlertText(warnBox, `Route warnings: ${data.warnings.join(", ")}`);
+        }
+      } catch (err) {
+        if (seq !== state.quoteSeq) return;
+        state.quote = null;
+        resetQuoteDisplay();
+        showAlertText(errorBox, err.message || "Quote request failed.");
+      }
+      updateSwapButton();
+    }
+
+    function updateSwapButton() {
+      if (state.busy) {
+        swapBtn.disabled = true;
+        return;
+      }
+      if (!state.account) {
+        swapBtn.disabled = false;
+        swapBtn.textContent = "Connect Wallet to Swap";
+        return;
+      }
+      const { amountInRaw } = getPairAndRawAmount();
+      if (amountInRaw <= 0n) {
+        swapBtn.disabled = true;
+        swapBtn.textContent = "Enter an amount";
+        return;
+      }
+      if (!isQuoteFreshForCurrentInput()) {
+        swapBtn.disabled = true;
+        swapBtn.textContent = "Waiting for quote...";
+        return;
+      }
+      const hasApproval =
+        Array.isArray(state.quote.transactions) &&
+        state.quote.transactions.some((t) => t.type === "approval");
+      const action = state.mode === "buy" ? `Buy ${state.target.symbol}` : `Sell ${state.target.symbol}`;
+      swapBtn.disabled = false;
+      swapBtn.textContent = hasApproval ? `Approve & ${action}` : action;
+    }
+
+    async function sendOrderedTransactions(txs, onProgress) {
+      let lastHash = null;
+      for (let i = 0; i < txs.length; i++) {
+        const tx = txs[i];
+        const label = tx.type === "approval" ? "Approval" : "Swap";
+        onProgress(`Sign ${label} (${i + 1}/${txs.length})...`);
+
+        const txParams = {
+          from: state.account,
+          to: tx.to,
+          data: tx.data,
+          value: toHexQty(tx.value || "0"),
+        };
+        if (tx.gas) txParams.gas = toHexQty(tx.gas);
+
+        const hash = await window.ethereum.request({
+          method: "eth_sendTransaction",
+          params: [txParams],
+        });
+        lastHash = hash;
+
+        onProgress(`Confirming ${label}...`);
+        await waitForReceipt(hash);
+      }
+      return lastHash;
+    }
+
+    async function executeSwap() {
+      if (state.busy) return;
+      if (!state.account) {
+        await connectWallet();
+        return;
+      }
+      if (!isQuoteFreshForCurrentInput() || !state.quote?.transactions?.length) {
+        await fetchQuote();
+        if (!isQuoteFreshForCurrentInput() || !state.quote?.transactions?.length) {
+          showAlertText(errorBox, "No executable transaction returned. Check wallet balance or refresh quote.");
+          return;
+        }
+      }
+
+      const activeQuote = state.quote;
+      const { tokenIn, amountInRaw } = getPairAndRawAmount();
+
+      state.busy = true;
+      hideAlerts();
+      updateSwapButton();
+
+      try {
+        checkApprovals(activeQuote.transactions, tokenIn, amountInRaw);
+        await ensureRobinhoodChain();
+        const lastHash = await sendOrderedTransactions(activeQuote.transactions, (msg) => {
+          swapBtn.textContent = msg;
+        });
+
+        showTxSuccess(statusBox, "Swap confirmed!", lastHash);
+        amountInput.value = "";
+        state.exactAmountInRaw = null;
+        invalidateQuote();
+        state.dustLoaded = false; // Re-scan next time drawer opens
+        resetQuoteDisplay();
+        await refreshBalances();
+      } catch (err) {
+        const msg = err?.code === 4001 ? "Transaction rejected in wallet." : (err.message || "Swap failed.");
+        showAlertText(errorBox, msg);
+      } finally {
+        state.busy = false;
+        updateSwapButton();
+      }
+    }
+
+    // =========================================================================
+    // MY WALLET / DUST SWEEPER DRAWER
+    // =========================================================================
+    function updateDustMetaLabel() {
+      const pct = (state.slippageBps / 100).toString();
+      const maxImpact = (MAX_SWEEP_PRICE_IMPACT_BPS / 100).toString();
+      dustMetaLabel.textContent = `Slippage: ${pct}% • Max impact: ${maxImpact}% • 0.50% fee`;
+    }
+
+    function updateDustBadge() {
+      const unsweptCount = state.dustTokens.filter(
+        (t) => state.dustStatus.get(t.address)?.kind !== "ok"
+      ).length;
+      if (state.dustLoaded && unsweptCount > 0) {
+        dustBadge.textContent = String(unsweptCount);
+        dustBadge.classList.add("show");
+      } else {
+        dustBadge.classList.remove("show");
+      }
+    }
+
+    function getVisibleDustTokens() {
+      if (state.dustFilter === "all") return state.dustTokens;
+      const cap = Number(state.dustFilter);
+      return state.dustTokens.filter((t) => t.usdValue === null || t.usdValue < cap);
+    }
+
+    function getQueuedVisibleTokens() {
+      return getVisibleDustTokens().filter(
+        (t) => state.dustSelected.has(t.address) && state.dustStatus.get(t.address)?.kind !== "ok"
+      );
+    }
+
+    async function openDrawer() {
+      state.drawerOpen = true;
+      drawerBackdrop.classList.add("open");
+      document.body.style.overflow = "hidden";
+      updateDustMetaLabel();
+
+      if (!state.account) {
+        renderDrawer();
+        return;
+      }
+      if (!state.dustLoaded && !state.dustLoading) {
+        await loadDustBalances();
+      } else {
+        renderDrawer();
+      }
+    }
+
+    function closeDrawer() {
+      if (state.busy) return;
+      state.drawerOpen = false;
+      drawerBackdrop.classList.remove("open");
+      document.body.style.overflow = "";
+    }
+
+    async function loadDustBalances() {
+      if (!state.account || state.busy) return;
+      state.dustLoading = true;
+      state.dustError = null;
+      hideDustBanner();
+      renderDrawer();
+
+      try {
+        const res = await fetch(`${WORKER_URL}/api/balances?wallet=${encodeURIComponent(state.account)}`);
+        let data;
+        try {
+          data = await res.json();
+        } catch {
+          throw new Error("Balance scanner returned an invalid response.");
+        }
+        if (!res.ok || data.error) {
+          throw new Error(data.error || "Unable to scan wallet balances.");
+        }
+        state.dustTokens = Array.isArray(data.tokens) ? data.tokens : [];
+        state.dustLoaded = true;
+        state.dustSelected.clear();
+        state.dustStatus.clear();
+        updateDustBadge();
+      } catch (err) {
+        state.dustError = err.message || "Balance scan failed.";
+      } finally {
+        state.dustLoading = false;
+        renderDrawer();
+      }
+    }
+
+    function renderDrawer() {
+      drawerBody.textContent = "";
+      dustRefreshBtn.disabled = state.busy || state.dustLoading || !state.account;
+      drawerCloseBtn.disabled = state.busy;
+      dustDestSelect.disabled = state.busy;
+
+      if (!state.account) {
+        const box = document.createElement("div");
+        box.className = "drawer-empty";
+        box.textContent = "Connect your wallet to auto-scan sweepable ERC-20 tokens (ETH, WETH, USDG, and tokenized stocks are excluded).";
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "connect-btn";
+        btn.style.marginTop = "14px";
+        btn.textContent = "Connect Wallet";
+        btn.onclick = connectWallet;
+        box.appendChild(document.createElement("br"));
+        box.appendChild(btn);
+        drawerBody.appendChild(box);
+        updateSweepFooter();
+        return;
+      }
+
+      if (state.dustLoading) {
+        const box = document.createElement("div");
+        box.className = "drawer-empty";
+        box.textContent = "Scanning Robinhood Chain wallet balances...";
+        drawerBody.appendChild(box);
+        updateSweepFooter();
+        return;
+      }
+
+      if (state.dustError) {
+        const box = document.createElement("div");
+        box.className = "drawer-empty";
+        box.textContent = state.dustError;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "icon-btn";
+        btn.style.marginTop = "12px";
+        btn.textContent = "Retry Scan";
+        btn.onclick = loadDustBalances;
+        box.appendChild(document.createElement("br"));
+        box.appendChild(btn);
+        drawerBody.appendChild(box);
+        updateSweepFooter();
+        return;
+      }
+
+      const visible = getVisibleDustTokens();
+      if (visible.length === 0) {
+        const box = document.createElement("div");
+        box.className = "drawer-empty";
+        box.textContent =
+          state.dustTokens.length === 0
+            ? "No sweepable ERC-20 tokens found in this wallet."
+            : "No tokens match this USD filter. Tap All to view everything.";
+        drawerBody.appendChild(box);
+        updateSweepFooter();
+        return;
+      }
+
+      for (const token of visible) {
+        const st = state.dustStatus.get(token.address);
+        const isSwept = st?.kind === "ok";
+
+        const row = document.createElement("div");
+        row.className = isSwept ? "dust-row swept" : "dust-row";
+
+        const main = document.createElement("div");
+        main.className = "dust-main";
+
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.className = "dust-check";
+        cb.checked = !isSwept && state.dustSelected.has(token.address);
+        cb.disabled = state.busy || isSwept;
+        cb.setAttribute("aria-label", `Select ${token.symbol}`);
+        cb.onchange = () => {
+          if (cb.checked) state.dustSelected.add(token.address);
+          else state.dustSelected.delete(token.address);
+          updateSweepFooter();
+        };
+
+        const info = document.createElement("div");
+        info.className = "dust-info";
+
+        const symLine = document.createElement("div");
+        symLine.className = "dust-sym-line";
+        const symEl = document.createElement("span");
+        symEl.className = "dust-sym";
+        symEl.textContent = token.symbol;
+        const addrEl = document.createElement("span");
+        addrEl.className = "dust-addr";
+        addrEl.textContent = shortAddr(token.address);
+        symLine.append(symEl, addrEl);
+
+        const balLine = document.createElement("div");
+        balLine.className = "dust-bal-line";
+        const balStrong = document.createElement("strong");
+        balStrong.textContent = formatUnits(token.balance, token.decimals, 5);
+        balLine.append(balStrong, document.createTextNode(` • ${formatUsd(token.usdValue)}`));
+
+        info.append(symLine, balLine);
+
+        const actions = document.createElement("div");
+        actions.className = "dust-actions";
+
+        const loadBtn = document.createElement("button");
+        loadBtn.type = "button";
+        loadBtn.className = "row-btn";
+        loadBtn.textContent = "Load";
+        loadBtn.disabled = state.busy || isSwept;
+        loadBtn.onclick = () => {
+          closeDrawer();
+          loadToken(token.address, { switchToSellMax: true });
+        };
+
+        const sweepOneBtn = document.createElement("button");
+        sweepOneBtn.type = "button";
+        sweepOneBtn.className = "row-btn sweep";
+        sweepOneBtn.textContent = isSwept ? "Done" : "Sweep";
+        sweepOneBtn.disabled = state.busy || isSwept;
+        sweepOneBtn.onclick = () => runSweepQueue([token]);
+
+        actions.append(loadBtn, sweepOneBtn);
+        main.append(cb, info, actions);
+        row.appendChild(main);
+
+        if (st?.text) {
+          const statusEl = document.createElement("div");
+          statusEl.className = `dust-status ${st.kind || ""}`;
+          statusEl.textContent = st.text;
+          if (isTxHash(st.txHash)) {
+            const link = document.createElement("a");
+            link.href = `${EXPLORER_URL}/tx/${st.txHash}`;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.textContent = "Tx ↗";
+            statusEl.appendChild(link);
+          }
+          row.appendChild(statusEl);
+        }
+
+        drawerBody.appendChild(row);
+      }
+
+      updateSweepFooter();
+    }
+
+    function updateSweepFooter() {
+      const visibleUnswept = getVisibleDustTokens().filter(
+        (t) => state.dustStatus.get(t.address)?.kind !== "ok"
+      );
+      const queued = getQueuedVisibleTokens();
+
+      const allSelected = visibleUnswept.length > 0 && queued.length === visibleUnswept.length;
+      dustSelectAllBtn.textContent = allSelected ? "Clear All" : "Select All";
+      dustSelectAllBtn.disabled = state.busy || visibleUnswept.length === 0;
+
+      stopSweepBtn.classList.toggle("show", state.busy);
+
+      if (state.busy) {
+        sweepSelectedBtn.disabled = true;
+        return;
+      }
+      if (queued.length === 0) {
+        sweepSelectedBtn.disabled = true;
+        sweepSelectedBtn.textContent = `Select tokens to sweep → ${state.dustDestKey}`;
+      } else {
+        sweepSelectedBtn.disabled = false;
+        sweepSelectedBtn.textContent = `Sweep ${queued.length} Token${queued.length === 1 ? "" : "s"} → ${state.dustDestKey}`;
+      }
+    }
+
+    async function sweepSingleToken(token, destKey) {
+      const setStatus = (kind, text, txHash) => {
+        state.dustStatus.set(token.address, { kind, text, txHash });
+        renderDrawer();
+      };
+
+      setStatus("run", "Checking live balance...");
+      let liveBal;
+      try {
+        liveBal = await fetchErc20Balance(token.address, state.account);
+      } catch {
+        setStatus("err", "RPC balance check failed — skipped.");
+        return "skipped";
+      }
+      if (liveBal <= 0n) {
+        state.dustSelected.delete(token.address);
+        setStatus("err", "Zero balance onchain — skipped.");
+        return "skipped";
+      }
+      token.balance = liveBal.toString();
+
+      setStatus("run", `Quoting → ${destKey}...`);
+      const dest = BASES[destKey];
+      let quote;
+      try {
+        quote = await requestWorkerQuote({
+          tokenIn: token.address,
+          tokenOut: dest.address,
+          amountIn: liveBal,
+          taker: state.account,
+        });
+      } catch (err) {
+        setStatus("err", err.message || "No liquidity — skipped.");
+        return "skipped";
+      }
+
+      const impactBps =
+        quote.priceImpactBps !== null && quote.priceImpactBps !== undefined
+          ? Number(quote.priceImpactBps)
+          : null;
+      if (impactBps !== null && Number.isFinite(impactBps) && impactBps > MAX_SWEEP_PRICE_IMPACT_BPS) {
+        setStatus(
+          "err",
+          `High price impact (${(impactBps / 100).toFixed(2)}%) — skipped. Use Load to swap manually.`
+        );
+        return "skipped";
+      }
+
+      if (!Array.isArray(quote.transactions) || quote.transactions.length === 0) {
+        setStatus("err", "No executable route — skipped.");
+        return "skipped";
+      }
+
+      try {
+        checkApprovals(quote.transactions, token.address, liveBal);
+        const lastHash = await sendOrderedTransactions(quote.transactions, (stepMsg) => {
+          setStatus("run", stepMsg);
+        });
+        const estOut = formatUnits(quote.amountOut, dest.decimals, 5);
+        state.dustSelected.delete(token.address);
+        setStatus("ok", `Swept → ~${estOut} ${destKey}`, lastHash);
+        updateDustBadge();
+        return "swept";
+      } catch (err) {
+        if (err?.code === 4001) {
+          setStatus("err", "Rejected in wallet.");
+          return "rejected";
+        }
+        setStatus("err", err.message || "Swap failed — skipped.");
+        return "skipped";
+      }
+    }
+
+    async function runSweepQueue(tokens) {
+      if (state.busy || tokens.length === 0) return;
+      state.busy = true;
+      state.stopSweep = false;
+      stopSweepBtn.disabled = false;
+      stopSweepBtn.textContent = "Stop";
+      hideDustBanner();
+      updateSwapButton();
+
+      const destKey = state.dustDestKey;
+      let swept = 0;
+      let skipped = 0;
+      let stoppedReason = null;
+
+      try {
+        await ensureRobinhoodChain();
+
+        for (let i = 0; i < tokens.length; i++) {
+          if (state.stopSweep) {
+            stoppedReason = "stopped";
+            break;
+          }
+          const t = tokens[i];
+          sweepSelectedBtn.textContent = `Sweeping ${i + 1}/${tokens.length}: ${t.symbol}...`;
+          const outcome = await sweepSingleToken(t, destKey);
+          if (outcome === "swept") swept += 1;
+          else if (outcome === "rejected") {
+            stoppedReason = "rejected";
+            break;
+          } else {
+            skipped += 1;
+          }
+        }
+      } catch (err) {
+        showAlertText(dustBanner, err.message || "Unable to switch to Robinhood Chain.", "error");
+      } finally {
+        state.busy = false;
+        state.stopSweep = false;
+        renderDrawer();
+        updateSwapButton();
+        await refreshBalances();
+      }
+
+      if (stoppedReason === "rejected") {
+        showAlertText(
+          dustBanner,
+          `Paused after wallet rejection (${swept} swept, ${skipped} skipped). Uncheck tokens you want to skip and try again.`,
+          "warn"
+        );
+      } else if (stoppedReason === "stopped") {
+        showAlertText(
+          dustBanner,
+          `Sweep stopped (${swept} swept, ${skipped} skipped).`,
+          "warn"
+        );
+      } else if (swept > 0) {
+        showAlertText(
+          dustBanner,
+          `Finished: swept ${swept} token${swept === 1 ? "" : "s"} into ${destKey}${skipped ? ` (${skipped} skipped)` : ""}.`,
+          "success"
+        );
+      } else if (!dustBanner.textContent) {
+        showAlertText(dustBanner, `No tokens swept (${skipped} skipped — no liquidity, high impact, or failed).`, "warn");
+      }
+    }
+
+    // =========================================================================
+    // EVENTS
+    // =========================================================================
+    connectBtn.onclick = connectWallet;
+    walletBtn.onclick = openDrawer;
+    openSweeperChip.onclick = openDrawer;
+    drawerCloseBtn.onclick = closeDrawer;
+    drawerBackdrop.onclick = (e) => {
+      if (e.target === drawerBackdrop) closeDrawer();
+    };
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && state.drawerOpen) closeDrawer();
+    });
+
+    dustRefreshBtn.onclick = loadDustBalances;
+
+    dustDestSelect.onchange = () => {
+      state.dustDestKey = dustDestSelect.value;
+      for (const [addr, st] of state.dustStatus.entries()) {
+        if (st.kind === "err") state.dustStatus.delete(addr);
+      }
+      hideDustBanner();
+      renderDrawer();
+    };
+
+    document.querySelectorAll("#dustFilterGroup .chip").forEach((btn) => {
+      btn.onclick = () => {
+        if (state.busy) return;
+        document.querySelectorAll("#dustFilterGroup .chip").forEach((c) => c.classList.remove("active"));
+        btn.classList.add("active");
+        state.dustFilter = btn.dataset.filter;
+        renderDrawer();
+      };
+    });
+
+    dustSelectAllBtn.onclick = () => {
+      if (state.busy) return;
+      const visibleUnswept = getVisibleDustTokens().filter(
+        (t) => state.dustStatus.get(t.address)?.kind !== "ok"
+      );
+      const queued = getQueuedVisibleTokens();
+      if (queued.length === visibleUnswept.length) {
+        visibleUnswept.forEach((t) => state.dustSelected.delete(t.address));
+      } else {
+        visibleUnswept.forEach((t) => state.dustSelected.add(t.address));
+      }
+      renderDrawer();
+    };
+
+    sweepSelectedBtn.onclick = () => runSweepQueue(getQueuedVisibleTokens());
+
+    stopSweepBtn.onclick = () => {
+      state.stopSweep = true;
+      stopSweepBtn.disabled = true;
+      stopSweepBtn.textContent = "Stopping...";
+    };
+
+    loadTokenBtn.onclick = () => loadToken(tokenInput.value);
+    tokenInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") loadToken(tokenInput.value);
+    });
+
+    document.querySelectorAll("[data-quick]").forEach((btn) => {
+      btn.onclick = () => loadToken(btn.dataset.quick);
+    });
+
+    shareBtn.onclick = async () => {
+      const url = `${window.location.origin}${window.location.pathname}?token=${state.target.address}`;
+      try {
+        await navigator.clipboard.writeText(url);
+        shareBtn.textContent = "Copied!";
+        setTimeout(() => (shareBtn.textContent = "Copy Share Link"), 1500);
+      } catch {
+        prompt("Copy share link:", url);
+      }
+    };
+
+    tabBuy.onclick = () => {
+      invalidateQuote();
+      state.mode = "buy";
+      state.exactAmountInRaw = null;
+      amountInput.value = "";
+      resetQuoteDisplay();
+      renderModeUI();
+    };
+
+    tabSell.onclick = () => {
+      invalidateQuote();
+      state.mode = "sell";
+      state.exactAmountInRaw = null;
+      amountInput.value = "";
+      resetQuoteDisplay();
+      renderModeUI();
+    };
+
+    baseSelect.onchange = () => {
+      invalidateQuote();
+      state.baseKey = baseSelect.value;
+      state.exactAmountInRaw = null;
+      amountInput.value = "";
+      resetQuoteDisplay();
+      renderModeUI();
+    };
+
+    amountInput.oninput = () => {
+      state.exactAmountInRaw = null;
+      scheduleQuote();
+    };
+
+    document.querySelectorAll("#slippageGroup .chip").forEach((btn) => {
+      btn.onclick = () => {
+        document.querySelectorAll("#slippageGroup .chip").forEach((c) => c.classList.remove("active"));
+        btn.classList.add("active");
+        state.slippageBps = Number(btn.dataset.bps);
+        updateDustMetaLabel();
+        scheduleQuote(100);
+      };
+    });
+
+    swapBtn.onclick = executeSwap;
+
+    if (window.ethereum) {
+      window.ethereum.on("accountsChanged", (accs) => {
+        state.account = accs[0] || null;
+        connectBtn.textContent = state.account ? shortAddr(state.account) : "Connect";
+        connectBtn.classList.toggle("connected", Boolean(state.account));
+        invalidateQuote();
+        resetDustState();
+        refreshBalances();
+        scheduleQuote();
+        if (state.drawerOpen) {
+          if (state.account) loadDustBalances();
+          else renderDrawer();
+        }
+      });
+    }
+
+    // =========================================================================
+    // INIT
+    // =========================================================================
+    const urlToken = new URLSearchParams(window.location.search).get("token");
+    renderModeUI();
+    loadToken(isAddress(urlToken) ? urlToken : BASES.USDG.address);
+  </script>
+</body>
+</html>
