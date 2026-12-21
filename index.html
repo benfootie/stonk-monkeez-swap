@@ -1,126 +1,215 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Stonk Monkeez Swap — Robinhood Chain Terminal</title>
+  <meta id="themeColorMeta" name="theme-color" content="#080c14" />
+  <meta name="description" content="Swap Monkey — fast, non-custodial token swaps and wallet dust sweeping on Robinhood Chain." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2322c55e'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='monospace' font-weight='900' font-size='26' fill='%23052e16'%3ESM%3C/text%3E%3C/svg%3E" />
+  <title>Swap Monkey — Robinhood Chain Swap Terminal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #080c14;
-      --card: #111827;
-      --card-2: #0d1320;
-      --border: #1f2937;
+      --bg-glow: radial-gradient(ellipse 70% 45% at 50% 0%, rgba(34, 197, 94, 0.14), transparent 65%);
+      --surface: #0f1623;
+      --surface-2: #0a101b;
+      --surface-hover: #162032;
+      --border: #1e293b;
       --border-hi: #334155;
       --text: #f8fafc;
+      --text-2: #cbd5e1;
       --muted: #94a3b8;
       --accent: #22c55e;
       --accent-hi: #4ade80;
+      --accent-ink: #052e16;
       --accent-dim: rgba(34, 197, 94, 0.14);
+      --accent-border: rgba(34, 197, 94, 0.35);
       --danger: #ef4444;
       --danger-dim: rgba(239, 68, 68, 0.14);
+      --danger-ink: #fecaca;
       --warn: #f59e0b;
       --warn-dim: rgba(245, 158, 11, 0.14);
-      --radius: 16px;
-      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --warn-ink: #fde68a;
+      --ok-ink: #bbf7d0;
+      --shadow-card: 0 18px 42px rgba(0, 0, 0, 0.38);
+      --shadow-cta: 0 8px 24px rgba(34, 197, 94, 0.28);
+      --backdrop: rgba(2, 6, 23, 0.78);
+      --radius: 20px;
+      --radius-sm: 12px;
+      --sans: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    [data-theme="light"] {
+      --bg: #faf9f6;
+      --bg-glow: radial-gradient(ellipse 75% 45% at 50% 0%, rgba(34, 197, 94, 0.09), transparent 65%);
+      --surface: #ffffff;
+      --surface-2: #f4f5f7;
+      --surface-hover: #eef2f6;
+      --border: #e5e7eb;
+      --border-hi: #cbd5e1;
+      --text: #0f172a;
+      --text-2: #334155;
+      --muted: #64748b;
+      --accent: #16c74e;
+      --accent-hi: #15803d;
+      --accent-ink: #042f14;
+      --accent-dim: rgba(22, 199, 78, 0.11);
+      --accent-border: rgba(22, 163, 74, 0.35);
+      --danger: #dc2626;
+      --danger-dim: rgba(220, 38, 38, 0.09);
+      --danger-ink: #991b1b;
+      --warn: #d97706;
+      --warn-dim: rgba(217, 119, 6, 0.11);
+      --warn-ink: #92400e;
+      --ok-ink: #166534;
+      --shadow-card: 0 14px 36px rgba(15, 23, 42, 0.07);
+      --shadow-cta: 0 8px 22px rgba(22, 199, 78, 0.25);
+      --backdrop: rgba(15, 23, 42, 0.45);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      background: radial-gradient(circle at top, #102018 0%, var(--bg) 42%);
+      background-color: var(--bg);
+      background-image: var(--bg-glow);
+      background-repeat: no-repeat;
       color: var(--text);
       font-family: var(--sans);
       min-height: 100dvh;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      padding: 16px 14px 36px;
+      -webkit-font-smoothing: antialiased;
       -webkit-tap-highlight-color: transparent;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
 
-    .app {
+    button, input, select { font-family: inherit; }
+
+    /* =====================================================================
+       TOP NAVIGATION BAR
+       ===================================================================== */
+    .topbar-wrap {
       width: 100%;
-      max-width: 440px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
+      border-bottom: 1px solid var(--border);
+      background: color-mix(in srgb, var(--bg) 82%, transparent);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 40;
     }
 
-    /* Header */
     .topbar {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 12px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      padding: 4px 2px;
+      gap: 10px;
     }
 
     .brand {
       display: flex;
       align-items: center;
       gap: 10px;
+      background: none;
+      border: none;
+      color: inherit;
+      cursor: pointer;
+      text-align: left;
+      padding: 0;
       min-width: 0;
     }
 
     .logo {
-      width: 36px;
-      height: 36px;
+      width: 38px;
+      height: 38px;
       flex-shrink: 0;
-      border-radius: 10px;
-      background: linear-gradient(135deg, #16a34a, #4ade80);
+      border-radius: 12px;
+      background: linear-gradient(135deg, #16a34a, #22c55e);
       color: #052e16;
       font-weight: 900;
-      font-size: 15px;
+      font-size: 14px;
       display: grid;
       place-items: center;
       font-family: var(--mono);
-      box-shadow: 0 0 18px rgba(34, 197, 94, 0.25);
+      box-shadow: 0 4px 14px rgba(34, 197, 94, 0.28);
     }
 
-    .brand h1 {
-      font-size: 15px;
+    .brand-title {
+      font-size: 16px;
       font-weight: 800;
-      letter-spacing: -0.02em;
-      line-height: 1.1;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
       white-space: nowrap;
     }
 
-    .brand span {
+    .brand-sub {
       font-size: 10px;
+      font-weight: 600;
       color: var(--accent-hi);
       font-family: var(--mono);
+      letter-spacing: 0.04em;
       display: block;
     }
 
     .top-actions {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
       flex-shrink: 0;
     }
 
-    .wallet-btn {
-      background: var(--card);
+    .net-pill {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-family: var(--mono);
+      color: var(--muted);
+      padding: 0 6px;
+    }
+    .net-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+    }
+    @media (min-width: 900px) {
+      .net-pill.show-desktop { display: inline-flex; }
+    }
+
+    .nav-pill-btn {
+      background: var(--surface);
       color: var(--text);
-      border: 1px solid var(--border-hi);
-      border-radius: 12px;
-      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 13px;
       font-size: 12px;
-      font-weight: 800;
+      font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
       white-space: nowrap;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
     }
-    .wallet-btn:hover { border-color: var(--accent); color: var(--accent-hi); }
-    .wallet-btn:active { transform: scale(0.97); }
+    .nav-pill-btn:hover { border-color: var(--accent); color: var(--accent-hi); }
+    .nav-pill-btn:active { transform: scale(0.97); }
+    .nav-pill-btn .btn-label { display: none; }
+    @media (min-width: 520px) {
+      .nav-pill-btn .btn-label { display: inline; }
+    }
 
     .badge {
       background: var(--accent-dim);
       color: var(--accent-hi);
-      border: 1px solid rgba(34, 197, 94, 0.35);
+      border: 1px solid var(--accent-border);
       border-radius: 999px;
       padding: 1px 6px;
       font-size: 10px;
@@ -129,35 +218,386 @@
     }
     .badge.show { display: inline-block; }
 
-    .connect-btn {
+    .nav-primary-btn {
       background: var(--accent);
-      color: #052e16;
+      color: var(--accent-ink);
       border: none;
-      border-radius: 12px;
-      padding: 9px 12px;
+      border-radius: 999px;
+      padding: 9px 15px;
       font-size: 12px;
       font-weight: 800;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       white-space: nowrap;
+      box-shadow: var(--shadow-cta);
+      transition: transform 0.12s ease, opacity 0.15s ease;
     }
-    .connect-btn:active { transform: scale(0.97); }
-    .connect-btn.connected {
-      background: var(--card);
+    .nav-primary-btn:hover { opacity: 0.94; }
+    .nav-primary-btn:active { transform: scale(0.97); }
+    .nav-primary-btn.connected {
+      background: var(--surface);
       color: var(--accent-hi);
       border: 1px solid var(--border-hi);
+      box-shadow: none;
       font-family: var(--mono);
       font-size: 11px;
     }
 
-    /* Card */
-    .card {
-      background: var(--card);
+    .hidden { display: none !important; }
+
+    /* =====================================================================
+       LANDING VIEW
+       ===================================================================== */
+    .landing {
+      flex: 1;
+      width: 100%;
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 44px 16px 52px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent-hi);
+      margin-bottom: 16px;
+    }
+
+    .hero-title {
+      font-size: clamp(44px, 9vw, 76px);
+      font-weight: 800;
+      letter-spacing: -0.045em;
+      line-height: 1.02;
+      margin-bottom: 16px;
+    }
+
+    .hero-title span {
+      color: var(--accent);
+    }
+
+    .hero-sub {
+      max-width: 490px;
+      font-size: 15px;
+      line-height: 1.6;
+      color: var(--muted);
+      margin-bottom: 26px;
+    }
+
+    .hero-cta-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 36px;
+    }
+
+    .hero-cta {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border: none;
+      border-radius: 14px;
+      padding: 13px 24px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: var(--shadow-cta);
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    .hero-cta:hover { opacity: 0.94; }
+    .hero-cta:active { transform: scale(0.98); }
+
+    .hero-secondary {
+      background: var(--surface);
+      color: var(--text);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px;
+      border-radius: 14px;
+      padding: 13px 18px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .hero-secondary:hover { border-color: var(--accent); color: var(--accent-hi); }
+
+    /* Hero Visual Stage */
+    .stage-card {
+      width: 100%;
+      max-width: 680px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 28px 22px 18px;
+      box-shadow: var(--shadow-card);
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 28px;
+    }
+
+    .stage-grid {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 14px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .stage-pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px 14px;
+      max-width: 130px;
+      width: 100%;
+      justify-self: center;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+    }
+
+    .stage-pill strong {
+      display: block;
+      font-family: var(--mono);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .stage-pill span {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .monkey-svg {
+      width: 150px;
+      height: 120px;
+      display: block;
+    }
+
+    @media (max-width: 480px) {
+      .stage-grid { gap: 8px; }
+      .monkey-svg { width: 112px; height: 92px; }
+      .stage-pill { padding: 12px 8px; }
+    }
+
+    .stage-foot {
+      margin-top: 14px;
+      text-align: right;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* Trust Pillars */
+    .pillars {
+      width: 100%;
+      max-width: 680px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-top: 1px solid var(--border);
+      padding-top: 20px;
+      gap: 14px;
+      text-align: left;
+    }
+
+    @media (max-width: 620px) {
+      .pillars { grid-template-columns: 1fr; }
+    }
+
+    .pillar {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .pillar-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: var(--accent-dim);
+      border: 1px solid var(--accent-border);
+      color: var(--accent-hi);
+      display: grid;
+      place-items: center;
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .pillar strong {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+
+    .pillar span {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    /* =====================================================================
+       TERMINAL VIEW (3-COLUMN DESKTOP, SINGLE-COLUMN MOBILE)
+       ===================================================================== */
+    .terminal-shell {
+      flex: 1;
+      width: 100%;
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 24px 14px 42px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (min-width: 1040px) {
+      .terminal-shell {
+        grid-template-columns: 240px minmax(0, 468px) 240px;
+        justify-content: space-between;
+        padding: 32px 20px 56px;
+      }
+    }
+
+    .rail {
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+      padding-top: 8px;
+    }
+
+    @media (min-width: 1040px) {
+      .rail { display: flex; }
+    }
+
+    .rail-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent-hi);
+    }
+
+    .rail h2 {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      color: var(--text);
+    }
+
+    .rail p {
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    .spec-list {
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .spec-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .spec-row strong {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .rail-note {
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .rail-steps {
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
       display: flex;
       flex-direction: column;
       gap: 12px;
+    }
+
+    .rail-step {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--text-2);
+      font-weight: 600;
+    }
+
+    .rail-step span {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent-hi);
+    }
+
+    .app {
+      width: 100%;
+      max-width: 468px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .card-kicker {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 2px;
     }
 
     .label-row {
@@ -169,7 +609,11 @@
       color: var(--muted);
     }
 
-    .label-row strong { color: var(--text); font-weight: 600; }
+    .label-row strong {
+      color: var(--text);
+      font-weight: 700;
+      font-size: 14px;
+    }
 
     /* Token Input */
     .token-bar {
@@ -179,23 +623,24 @@
 
     .input {
       width: 100%;
-      background: var(--card-2);
+      background: var(--surface-2);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: var(--radius-sm);
       color: var(--text);
       padding: 11px 12px;
-      font-size: 13px;
+      font-size: 12.5px;
       font-family: var(--mono);
       outline: none;
+      transition: border-color 0.15s ease;
     }
     .input:focus { border-color: var(--accent); }
 
     .mini-btn {
-      background: var(--card-2);
+      background: var(--surface-2);
       color: var(--text);
       border: 1px solid var(--border-hi);
-      border-radius: 12px;
-      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      padding: 0 14px;
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
@@ -220,15 +665,16 @@
     }
 
     .chip {
-      background: var(--card-2);
+      background: var(--surface-2);
       border: 1px solid var(--border);
       color: var(--muted);
       border-radius: 999px;
-      padding: 5px 10px;
+      padding: 5px 11px;
       font-size: 11px;
       font-weight: 700;
       cursor: pointer;
       font-family: var(--mono);
+      transition: all 0.15s ease;
     }
     .chip.active, .chip:hover {
       border-color: var(--accent);
@@ -241,11 +687,33 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: var(--card-2);
+      background: var(--surface-2);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
+      border-radius: 14px;
+      padding: 11px 13px;
       font-size: 13px;
+    }
+
+    .token-pill-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .token-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--accent-dim);
+      border: 1px solid var(--accent-border);
+      color: var(--accent-hi);
+      display: grid;
+      place-items: center;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 800;
+      flex-shrink: 0;
     }
 
     .token-pill .sym {
@@ -256,7 +724,7 @@
 
     .token-pill .bal {
       font-family: var(--mono);
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--muted);
     }
 
@@ -265,9 +733,9 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 6px;
-      background: var(--card-2);
+      background: var(--surface-2);
       padding: 4px;
-      border-radius: 12px;
+      border-radius: 14px;
       border: 1px solid var(--border);
     }
 
@@ -276,28 +744,73 @@
       background: transparent;
       color: var(--muted);
       padding: 10px;
-      border-radius: 9px;
+      border-radius: 10px;
       font-size: 13px;
       font-weight: 800;
       cursor: pointer;
+      transition: all 0.15s ease;
     }
-    .mode-tab.buy.active { background: var(--accent); color: #052e16; }
-    .mode-tab.sell.active { background: var(--danger); color: #fff; }
+    .mode-tab.buy.active {
+      background: var(--accent);
+      color: var(--accent-ink);
+      box-shadow: 0 3px 10px rgba(34, 197, 94, 0.25);
+    }
+    .mode-tab.sell.active {
+      background: var(--danger);
+      color: #ffffff;
+    }
 
-    /* Amount Input */
-    .amount-box {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
+    /* Pay & Receive Stacked Boxes */
+    .swap-boxes {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
+      position: relative;
+    }
+
+    .amount-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .receive-box {
+      background: color-mix(in srgb, var(--accent-dim) 45%, var(--surface-2));
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .arrow-divider {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border-hi);
+      color: var(--accent-hi);
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      font-weight: 800;
+      pointer-events: none;
+      z-index: 2;
     }
 
     .amount-row {
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 10px;
     }
 
@@ -310,11 +823,12 @@
       font-weight: 800;
       font-family: var(--mono);
       outline: none;
+      min-width: 0;
     }
-    .amount-input::placeholder { color: #334155; }
+    .amount-input::placeholder { color: var(--muted); opacity: 0.45; }
 
     .base-select {
-      background: var(--card);
+      background: var(--surface);
       color: var(--text);
       border: 1px solid var(--border-hi);
       border-radius: 10px;
@@ -323,6 +837,25 @@
       font-size: 13px;
       font-family: var(--mono);
       cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .receive-val {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--accent-hi);
+      font-family: var(--mono);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .receive-sym {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--accent-hi);
+      flex-shrink: 0;
     }
 
     .presets {
@@ -332,8 +865,8 @@
     }
 
     .preset-btn {
-      background: var(--card);
-      border: 1px solid var(--border-hi);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
       color: var(--text);
       border-radius: 10px;
       padding: 8px 4px;
@@ -341,8 +874,9 @@
       font-weight: 700;
       font-family: var(--mono);
       cursor: pointer;
+      transition: all 0.15s ease;
     }
-    .preset-btn:hover { border-color: var(--accent); color: var(--accent-hi); }
+    .preset-btn:hover { border-color: var(--accent); color: var(--accent-hi); background: var(--accent-dim); }
     .preset-btn:active { transform: scale(0.97); }
 
     .slippage-row {
@@ -350,17 +884,18 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
     /* Quote Summary */
     .quote-box {
-      background: var(--card-2);
+      background: var(--surface-2);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 12px;
+      padding: 12px 14px;
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 8px;
       font-size: 12px;
     }
 
@@ -374,14 +909,14 @@
     .quote-line strong {
       color: var(--text);
       font-family: var(--mono);
+      font-weight: 600;
       text-align: right;
     }
 
-    .quote-out {
-      font-size: 17px;
-      font-weight: 800;
-      color: var(--accent-hi);
-      font-family: var(--mono);
+    .quote-line.divider {
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+      margin-top: 2px;
     }
 
     /* Alerts */
@@ -396,18 +931,18 @@
     .alert.show { display: block; }
     .alert.error {
       background: var(--danger-dim);
-      border: 1px solid rgba(239, 68, 68, 0.45);
-      color: #fecaca;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: var(--danger-ink);
     }
     .alert.warn {
       background: var(--warn-dim);
-      border: 1px solid rgba(245, 158, 11, 0.45);
-      color: #fde68a;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: var(--warn-ink);
     }
     .alert.success {
       background: var(--accent-dim);
-      border: 1px solid rgba(34, 197, 94, 0.45);
-      color: #bbf7d0;
+      border: 1px solid var(--accent-border);
+      color: var(--ok-ink);
     }
     .alert a { color: inherit; font-weight: 800; text-decoration: underline; }
 
@@ -415,27 +950,41 @@
     .swap-btn {
       width: 100%;
       background: var(--accent);
-      color: #052e16;
+      color: var(--accent-ink);
       border: none;
       border-radius: 14px;
       padding: 15px;
       font-size: 15px;
-      font-weight: 900;
+      font-weight: 800;
       cursor: pointer;
-      letter-spacing: 0.01em;
+      letter-spacing: -0.01em;
+      box-shadow: var(--shadow-cta);
+      transition: transform 0.12s ease, opacity 0.15s ease;
     }
-    .swap-btn.sell-cta { background: var(--danger); color: #fff; }
-    .swap-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .swap-btn.sell-cta {
+      background: var(--danger);
+      color: #ffffff;
+      box-shadow: 0 8px 22px rgba(239, 68, 68, 0.25);
+    }
+    .swap-btn:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
     .swap-btn:active:not(:disabled) { transform: scale(0.98); }
 
-    .footer {
-      text-align: center;
+    .card-foot {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding-top: 2px;
       font-size: 11px;
       color: var(--muted);
-      padding-top: 4px;
-      line-height: 1.5;
     }
-    .footer span { color: var(--accent-hi); font-family: var(--mono); }
+    .card-foot span { color: var(--accent-hi); font-family: var(--mono); }
+
+    .page-footer {
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--muted);
+      padding: 0 16px 24px;
+    }
 
     /* =====================================================================
        MY WALLET / DUST SWEEPER DRAWER
@@ -443,8 +992,8 @@
     .drawer-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(2, 6, 23, 0.78);
-      backdrop-filter: blur(4px);
+      background: var(--backdrop);
+      backdrop-filter: blur(5px);
       display: none;
       align-items: flex-end;
       justify-content: center;
@@ -458,23 +1007,23 @@
 
     .drawer {
       width: 100%;
-      max-width: 460px;
+      max-width: 470px;
       max-height: 86dvh;
-      background: var(--card);
+      background: var(--surface);
       border: 1px solid var(--border-hi);
-      border-radius: 20px 20px 0 0;
+      border-radius: 22px 22px 0 0;
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
     }
 
     @media (min-width: 540px) {
-      .drawer { border-radius: 20px; }
+      .drawer { border-radius: 22px; }
     }
 
     .drawer-head {
-      padding: 14px 16px 12px;
+      padding: 15px 16px 12px;
       border-bottom: 1px solid var(--border);
       display: flex;
       flex-direction: column;
@@ -491,7 +1040,7 @@
     .drawer-title-row h2 {
       font-size: 16px;
       font-weight: 800;
-      letter-spacing: -0.01em;
+      letter-spacing: -0.02em;
     }
 
     .drawer-head-btns {
@@ -501,7 +1050,7 @@
     }
 
     .icon-btn {
-      background: var(--card-2);
+      background: var(--surface-2);
       color: var(--text);
       border: 1px solid var(--border-hi);
       border-radius: 10px;
@@ -541,21 +1090,21 @@
       color: var(--muted);
       font-size: 13px;
       padding: 36px 16px;
-      line-height: 1.5;
+      line-height: 1.55;
     }
 
     .dust-row {
-      background: var(--card-2);
+      background: var(--surface-2);
       border: 1px solid var(--border);
-      border-radius: 13px;
-      padding: 10px 11px;
+      border-radius: 14px;
+      padding: 10px 12px;
       display: flex;
       flex-direction: column;
       gap: 8px;
     }
     .dust-row.swept {
       opacity: 0.65;
-      border-color: rgba(34, 197, 94, 0.35);
+      border-color: var(--accent-border);
     }
 
     .dust-main {
@@ -618,24 +1167,24 @@
     }
 
     .row-btn {
-      background: var(--card);
+      background: var(--surface);
       color: var(--text);
       border: 1px solid var(--border-hi);
       border-radius: 9px;
       padding: 6px 9px;
       font-size: 11px;
-      font-weight: 800;
+      font-weight: 700;
       cursor: pointer;
     }
     .row-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent-hi); }
     .row-btn.sweep {
       background: var(--danger-dim);
       border-color: rgba(239, 68, 68, 0.45);
-      color: #fecaca;
+      color: var(--danger-ink);
     }
     .row-btn.sweep:hover:not(:disabled) {
       background: var(--danger);
-      color: #fff;
+      color: #ffffff;
     }
     .row-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
@@ -646,8 +1195,8 @@
       color: var(--muted);
     }
     .dust-status.ok { color: var(--accent-hi); }
-    .dust-status.err { color: #fca5a5; }
-    .dust-status.run { color: #fde68a; }
+    .dust-status.err { color: var(--danger-ink); }
+    .dust-status.run { color: var(--warn-ink); }
     .dust-status a { color: inherit; font-weight: 800; text-decoration: underline; margin-left: 6px; }
 
     .drawer-foot {
@@ -656,7 +1205,7 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
-      background: var(--card);
+      background: var(--surface);
     }
 
     .foot-btns {
@@ -665,8 +1214,8 @@
     }
 
     .stop-btn {
-      background: var(--card-2);
-      color: #fecaca;
+      background: var(--surface-2);
+      color: var(--danger-ink);
       border: 1px solid rgba(239, 68, 68, 0.55);
       border-radius: 12px;
       padding: 0 16px;
@@ -680,126 +1229,287 @@
   </style>
 </head>
 <body>
-  <main class="app">
-    <header class="topbar">
-      <div class="brand">
+  <!-- Shared Topbar -->
+  <header class="topbar-wrap">
+    <div class="topbar">
+      <button id="brandHomeBtn" class="brand" type="button" title="Back to Home">
         <div class="logo">SM</div>
         <div>
-          <h1>Stonk Monkeez</h1>
-          <span>ROBINHOOD CHAIN • 4663</span>
+          <div class="brand-title">Swap Monkey</div>
+          <span class="brand-sub">ROBINHOOD CHAIN • 4663</span>
         </div>
-      </div>
+      </button>
+
       <div class="top-actions">
-        <button id="walletBtn" class="wallet-btn" type="button">
-          Dust <span id="dustBadge" class="badge">0</span>
+        <span id="navNetworkPill" class="net-pill">
+          <span class="net-dot"></span> Robinhood Chain • 4,663
+        </span>
+
+        <button id="walletBtn" class="nav-pill-btn hidden" type="button">
+          <span>✦</span> <span>Dust</span> <span id="dustBadge" class="badge">0</span>
         </button>
-        <button id="connectBtn" class="connect-btn" type="button">Connect</button>
-      </div>
-    </header>
 
-    <!-- Token Selector Card -->
-    <section class="card">
-      <div class="label-row">
-        <strong>Target Token (ERC-20)</strong>
-        <button id="shareBtn" class="chip" type="button">Copy Share Link</button>
-      </div>
+        <button id="themeToggleBtn" class="nav-pill-btn" type="button" aria-label="Toggle color theme">
+          <span id="themeIcon">☀</span>
+          <span id="themeLabel" class="btn-label">Lights on</span>
+        </button>
 
-      <div class="token-bar">
-        <input id="tokenInput" class="input" type="text" spellcheck="false" autocomplete="off"
-          placeholder="Paste 0x token contract address..." />
-        <button id="loadTokenBtn" class="mini-btn" type="button">Load</button>
-      </div>
+        <button id="navLaunchBtn" class="nav-primary-btn" type="button">
+          Launch Swap ↗
+        </button>
 
-      <div class="quick-chips">
-        <div class="chip-group">
-          <button class="chip" type="button" data-quick="0x5fc5360d0400a0fd4f2af552add042d716f1d168">USDG</button>
-          <button id="openSweeperChip" class="chip" type="button">Scan My Wallet ↗</button>
+        <button id="connectBtn" class="nav-primary-btn hidden" type="button">
+          Connect
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- VIEW 1: LANDING HERO -->
+  <section id="viewLanding" class="landing">
+    <div class="eyebrow">
+      <span class="net-dot"></span> ROBINHOOD CHAIN • CHAIN 4663
+    </div>
+
+    <h1 class="hero-title">Swap <span>Monkey</span></h1>
+    <p class="hero-sub">
+      Fast, non-custodial token swaps and one-tap dust sweeping on Robinhood Chain.
+      Best-route execution with exact approvals and zero custody.
+    </p>
+
+    <div class="hero-cta-row">
+      <button id="heroStartBtn" class="hero-cta" type="button">Get Started ↗</button>
+      <button id="heroDustBtn" class="hero-secondary" type="button">Open Dust Sweeper</button>
+    </div>
+
+    <div class="stage-card">
+      <div class="stage-grid">
+        <div class="stage-pill">
+          <strong>ETH</strong>
+          <span>pay</span>
         </div>
-        <span id="tokenStatus" style="font-size:11px;color:var(--muted);font-family:var(--mono);">Crypto pairs only</span>
-      </div>
 
-      <div id="tokenPill" class="token-pill" style="display:none;">
+        <!-- Inline Monkey Graphic (scales cleanly in Dark & Light mode) -->
+        <svg class="monkey-svg" viewBox="0 0 180 130" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <ellipse cx="90" cy="68" rx="78" ry="40" stroke="currentColor" stroke-opacity="0.12" stroke-dasharray="4 4" />
+          <!-- Floating banana arcs -->
+          <path d="M58 26C62 18 72 17 77 23" stroke="#FACC15" stroke-width="3.5" stroke-linecap="round" />
+          <path d="M126 24C132 19 140 22 142 30" stroke="#FACC15" stroke-width="3.5" stroke-linecap="round" />
+          <path d="M84 114C88 106 96 106 100 114" stroke="#FACC15" stroke-width="3.5" stroke-linecap="round" />
+          <!-- Arms -->
+          <path d="M40 66L66 78" stroke="#A1622B" stroke-width="11" stroke-linecap="round" />
+          <path d="M140 66L114 78" stroke="#A1622B" stroke-width="11" stroke-linecap="round" />
+          <!-- Ears -->
+          <circle cx="58" cy="58" r="14" fill="#9A5B25" />
+          <circle cx="58" cy="58" r="7.5" fill="#F2C094" />
+          <circle cx="122" cy="58" r="14" fill="#9A5B25" />
+          <circle cx="122" cy="58" r="7.5" fill="#F2C094" />
+          <!-- Head -->
+          <circle cx="90" cy="60" r="32" fill="#B56E31" />
+          <!-- Face mask -->
+          <ellipse cx="90" cy="66" rx="22" ry="18" fill="#F6CCA6" />
+          <circle cx="80" cy="56" r="11" fill="#F6CCA6" />
+          <circle cx="100" cy="56" r="11" fill="#F6CCA6" />
+          <!-- Eyes -->
+          <circle cx="81" cy="57" r="3.4" fill="#1E1B18" />
+          <circle cx="99" cy="57" r="3.4" fill="#1E1B18" />
+          <!-- Smile -->
+          <path d="M84 72C87 75 93 75 96 72" stroke="#783F16" stroke-width="2.6" stroke-linecap="round" />
+        </svg>
+
+        <div class="stage-pill">
+          <strong>USDG</strong>
+          <span>receive</span>
+        </div>
+      </div>
+      <div class="stage-foot">0.50% flat terminal fee • Exact approvals only</div>
+    </div>
+
+    <div class="pillars">
+      <div class="pillar">
+        <div class="pillar-icon">✓</div>
         <div>
-          <div class="sym" id="tokenSym">—</div>
-          <div class="bal" id="tokenAddrShort">0x...</div>
-        </div>
-        <div style="text-align:right;">
-          <div class="bal">Your Balance</div>
-          <div class="sym" style="font-size:14px;font-family:var(--mono);" id="tokenBal">0</div>
+          <strong>Non-custodial</strong>
+          <span>Your keys stay in your wallet. Approvals are capped to the exact swap amount.</span>
         </div>
       </div>
-    </section>
+      <div class="pillar">
+        <div class="pillar-icon">4663</div>
+        <div>
+          <strong>Robinhood Chain</strong>
+          <span>Live Mancer aggregation with automatic dust scanning across ERC-20 tokens.</span>
+        </div>
+      </div>
+      <div class="pillar">
+        <div class="pillar-icon">⊘</div>
+        <div>
+          <strong>Crypto Pairs Only</strong>
+          <span>Tokenized equities are blocked server-side for clean crypto-only routing.</span>
+        </div>
+      </div>
+    </div>
+  </section>
 
-    <!-- Trade Card -->
-    <section class="card">
-      <div class="mode-tabs">
-        <button id="tabBuy" class="mode-tab buy active" type="button">BUY</button>
-        <button id="tabSell" class="mode-tab sell" type="button">SELL / SWEEP</button>
+  <!-- VIEW 2: SWAP TERMINAL -->
+  <main id="viewTerminal" class="terminal-shell hidden">
+    <!-- Left Info Rail (Desktop) -->
+    <aside class="rail">
+      <div class="rail-tag"><span class="net-dot"></span> TERMINAL 01</div>
+      <h2>Clean routing.<br />Exact approvals.</h2>
+      <p>Direct, non-custodial ERC-20 swaps and dust sweeping on Robinhood Chain.</p>
+
+      <div class="spec-list">
+        <div class="spec-row"><span>Network</span><strong>4,663</strong></div>
+        <div class="spec-row"><span>Terminal Fee</span><strong>0.50%</strong></div>
+        <div class="spec-row"><span>Custody</span><strong>Non-custodial</strong></div>
+        <div class="spec-row"><span>Stock Tokens</span><strong>Blocked</strong></div>
       </div>
 
-      <div class="amount-box">
+      <div class="rail-note">
+        Every quote is verified against your current input before signing—stale quotes and unlimited approvals are rejected automatically.
+      </div>
+    </aside>
+
+    <!-- Center Terminal Column -->
+    <div class="app">
+      <!-- Token Selector Card -->
+      <section class="card">
         <div class="label-row">
-          <span id="spendLabel">Spend ETH</span>
-          <span id="baseBalLabel" style="font-family:var(--mono);">Bal: —</span>
+          <div>
+            <div class="card-kicker">01 / TARGET ASSET</div>
+            <strong>Target Token (ERC-20)</strong>
+          </div>
+          <button id="shareBtn" class="chip" type="button">Copy Share Link</button>
         </div>
 
-        <div class="amount-row">
-          <input id="amountInput" class="amount-input" type="text" inputmode="decimal" placeholder="0.00" />
-          <select id="baseSelect" class="base-select" aria-label="Base Currency">
-            <option value="ETH">ETH</option>
-            <option value="USDG">USDG</option>
-          </select>
+        <div class="token-bar">
+          <input id="tokenInput" class="input" type="text" spellcheck="false" autocomplete="off"
+            placeholder="Paste 0x token contract address..." />
+          <button id="loadTokenBtn" class="mini-btn" type="button">Load</button>
+        </div>
+
+        <div class="quick-chips">
+          <div class="chip-group">
+            <button class="chip" type="button" data-quick="0x5fc5360d0400a0fd4f2af552add042d716f1d168">USDG</button>
+            <button id="openSweeperChip" class="chip" type="button">Scan My Wallet ↗</button>
+          </div>
+          <span id="tokenStatus" style="font-size:11px;color:var(--muted);font-family:var(--mono);">Crypto pairs only</span>
+        </div>
+
+        <div id="tokenPill" class="token-pill" style="display:none;">
+          <div class="token-pill-left">
+            <div id="tokenAvatar" class="token-avatar">$</div>
+            <div>
+              <div class="sym" id="tokenSym">—</div>
+              <div class="bal" id="tokenAddrShort">0x...</div>
+            </div>
+          </div>
+          <div style="text-align:right;">
+            <div class="bal">Your Balance</div>
+            <div class="sym" style="font-size:14px;font-family:var(--mono);" id="tokenBal">0</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Trade Card -->
+      <section class="card">
+        <div class="mode-tabs">
+          <button id="tabBuy" class="mode-tab buy active" type="button">BUY</button>
+          <button id="tabSell" class="mode-tab sell" type="button">SELL / SWEEP</button>
+        </div>
+
+        <div class="swap-boxes">
+          <div class="amount-box">
+            <div class="label-row">
+              <span id="spendLabel">Spend ETH</span>
+              <span id="baseBalLabel" style="font-family:var(--mono);">Bal: —</span>
+            </div>
+
+            <div class="amount-row">
+              <input id="amountInput" class="amount-input" type="text" inputmode="decimal" placeholder="0.00" />
+              <select id="baseSelect" class="base-select" aria-label="Base Currency">
+                <option value="ETH">ETH</option>
+                <option value="USDG">USDG</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="arrow-divider" aria-hidden="true">↓</div>
+
+          <div class="receive-box">
+            <div class="label-row">
+              <span>You Receive (Est.)</span>
+              <span style="font-family:var(--mono);font-size:10.5px;">Live quote</span>
+            </div>
+            <div class="amount-row">
+              <span id="quoteOut" class="receive-val">—</span>
+              <span id="quoteOutSym" class="receive-sym">USDG</span>
+            </div>
+          </div>
         </div>
 
         <div id="presets" class="presets"></div>
+
+        <div class="slippage-row">
+          <span style="font-size:12px;color:var(--muted);font-weight:600;">Max Slippage</span>
+          <div class="chip-group" id="slippageGroup">
+            <button class="chip" type="button" data-bps="50">0.5%</button>
+            <button class="chip active" type="button" data-bps="100">1%</button>
+            <button class="chip" type="button" data-bps="300">3%</button>
+            <button class="chip" type="button" data-bps="500">5%</button>
+          </div>
+        </div>
+
+        <!-- Quote Details -->
+        <div class="quote-box">
+          <div class="quote-line">
+            <span>Min Received</span>
+            <strong id="quoteMinOut">—</strong>
+          </div>
+          <div class="quote-line">
+            <span>USD Value</span>
+            <strong id="quoteUsd">—</strong>
+          </div>
+          <div class="quote-line">
+            <span>Price Impact</span>
+            <strong id="quoteImpact">—</strong>
+          </div>
+          <div class="quote-line divider">
+            <span>Route / Fee</span>
+            <strong id="quoteMeta">0.50% terminal fee</strong>
+          </div>
+        </div>
+
+        <div id="warnBox" class="alert warn"></div>
+        <div id="errorBox" class="alert error"></div>
+        <div id="statusBox" class="alert success"></div>
+
+        <button id="swapBtn" class="swap-btn" type="button" disabled>Enter an amount</button>
+
+        <div class="card-foot">
+          <div>Non-custodial • Powered by <span>Blockhash / Mancer</span></div>
+          <div>Tokenized stocks are blocked on this terminal.</div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Right Safety Rail (Desktop) -->
+    <aside class="rail">
+      <div class="rail-tag">OPERATING PRINCIPLE</div>
+      <h2>Your keys.<br />Your call.</h2>
+      <p>Every swap is signed directly by your wallet. Swap Monkey never holds your ETH or tokens.</p>
+
+      <div class="rail-steps">
+        <div class="rail-step"><span>01</span> Load or scan an ERC-20 token</div>
+        <div class="rail-step"><span>02</span> Review output &amp; min received</div>
+        <div class="rail-step"><span>03</span> Approve exact amount &amp; swap</div>
       </div>
-
-      <div class="slippage-row">
-        <span style="font-size:12px;color:var(--muted);">Max Slippage</span>
-        <div class="chip-group" id="slippageGroup">
-          <button class="chip" type="button" data-bps="50">0.5%</button>
-          <button class="chip active" type="button" data-bps="100">1%</button>
-          <button class="chip" type="button" data-bps="300">3%</button>
-          <button class="chip" type="button" data-bps="500">5%</button>
-        </div>
-      </div>
-
-      <!-- Quote Box -->
-      <div class="quote-box">
-        <div class="quote-line">
-          <span>You Receive (Est.)</span>
-          <span id="quoteOut" class="quote-out">—</span>
-        </div>
-        <div class="quote-line">
-          <span>Min Received</span>
-          <strong id="quoteMinOut">—</strong>
-        </div>
-        <div class="quote-line">
-          <span>USD Value</span>
-          <strong id="quoteUsd">—</strong>
-        </div>
-        <div class="quote-line">
-          <span>Price Impact</span>
-          <strong id="quoteImpact">—</strong>
-        </div>
-        <div class="quote-line">
-          <span>Route / Fee</span>
-          <strong id="quoteMeta">0.50% terminal fee</strong>
-        </div>
-      </div>
-
-      <div id="warnBox" class="alert warn"></div>
-      <div id="errorBox" class="alert error"></div>
-      <div id="statusBox" class="alert success"></div>
-
-      <button id="swapBtn" class="swap-btn" type="button" disabled>Enter an amount</button>
-    </section>
-
-    <footer class="footer">
-      Non-custodial • Powered by <span>Blockhash / Mancer</span><br />
-      Tokenized stocks are blocked on this terminal.
-    </footer>
+    </aside>
   </main>
+
+  <footer class="page-footer">
+    Your keys stay with you. Swap Monkey never takes custody of your assets.
+  </footer>
 
   <!-- My Wallet / Dust Sweeper Drawer -->
   <div id="drawerBackdrop" class="drawer-backdrop" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
@@ -859,6 +1569,7 @@
     const CHAIN_ID_HEX = "0x1237";
     const RPC_URL = "https://rpc.mainnet.chain.robinhood.com";
     const EXPLORER_URL = "https://robinhoodchain.blockscout.com";
+    const THEME_STORAGE_KEY = "swap_monkey_theme";
 
     // Optional: once verified on a live quote, add the lowercase Mancer router address(es) here
     const ALLOWED_SPENDERS = new Set([
@@ -891,9 +1602,11 @@
     // APP STATE
     // =========================================================================
     const state = {
+      view: "landing", // "landing" | "terminal"
+      theme: "dark",   // "dark" | "light"
       account: null,
-      mode: "buy", // "buy" | "sell"
-      baseKey: "ETH", // "ETH" | "USDG"
+      mode: "buy",     // "buy" | "sell"
+      baseKey: "ETH",  // "ETH" | "USDG"
       slippageBps: 100,
       baseBalances: { ETH: 0n, USDG: 0n },
       target: {
@@ -924,6 +1637,18 @@
 
     // DOM refs
     const $ = (id) => document.getElementById(id);
+    const themeColorMeta = $("themeColorMeta");
+    const brandHomeBtn = $("brandHomeBtn");
+    const navNetworkPill = $("navNetworkPill");
+    const themeToggleBtn = $("themeToggleBtn");
+    const themeIcon = $("themeIcon");
+    const themeLabel = $("themeLabel");
+    const navLaunchBtn = $("navLaunchBtn");
+    const heroStartBtn = $("heroStartBtn");
+    const heroDustBtn = $("heroDustBtn");
+    const viewLanding = $("viewLanding");
+    const viewTerminal = $("viewTerminal");
+
     const connectBtn = $("connectBtn");
     const walletBtn = $("walletBtn");
     const dustBadge = $("dustBadge");
@@ -933,6 +1658,7 @@
     const shareBtn = $("shareBtn");
     const tokenStatus = $("tokenStatus");
     const tokenPill = $("tokenPill");
+    const tokenAvatar = $("tokenAvatar");
     const tokenSym = $("tokenSym");
     const tokenAddrShort = $("tokenAddrShort");
     const tokenBal = $("tokenBal");
@@ -944,6 +1670,7 @@
     const baseSelect = $("baseSelect");
     const presetsEl = $("presets");
     const quoteOut = $("quoteOut");
+    const quoteOutSym = $("quoteOutSym");
     const quoteMinOut = $("quoteMinOut");
     const quoteUsd = $("quoteUsd");
     const quoteImpact = $("quoteImpact");
@@ -964,6 +1691,39 @@
     const dustBanner = $("dustBanner");
     const sweepSelectedBtn = $("sweepSelectedBtn");
     const stopSweepBtn = $("stopSweepBtn");
+
+    // =========================================================================
+    // THEME & VIEW SWITCHING
+    // =========================================================================
+    function applyTheme(theme) {
+      const next = theme === "light" ? "light" : "dark";
+      state.theme = next;
+      document.documentElement.setAttribute("data-theme", next);
+      themeColorMeta.setAttribute("content", next === "light" ? "#FAF9F6" : "#080c14");
+      themeIcon.textContent = next === "light" ? "☾" : "☀";
+      themeLabel.textContent = next === "light" ? "Lights off" : "Lights on";
+      try { localStorage.setItem(THEME_STORAGE_KEY, next); } catch {}
+    }
+
+    function initTheme() {
+      let saved = null;
+      try { saved = localStorage.getItem(THEME_STORAGE_KEY); } catch {}
+      applyTheme(saved === "light" ? "light" : "dark");
+    }
+
+    function setView(viewName) {
+      if (state.busy && viewName === "landing") return;
+      state.view = viewName === "terminal" ? "terminal" : "landing";
+      const isTerm = state.view === "terminal";
+
+      viewLanding.classList.toggle("hidden", isTerm);
+      viewTerminal.classList.toggle("hidden", !isTerm);
+      navLaunchBtn.classList.toggle("hidden", isTerm);
+      connectBtn.classList.toggle("hidden", !isTerm);
+      walletBtn.classList.toggle("hidden", !isTerm);
+      navNetworkPill.classList.toggle("show-desktop", isTerm);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
 
     // =========================================================================
     // ZERO-DEPENDENCY BIGINT, FORMATTING, VALIDATION & RPC HELPERS
@@ -1242,7 +2002,7 @@
     // =========================================================================
     // MAIN TERMINAL: TOKEN LOADING & UI
     // =========================================================================
-    async function loadToken(rawAddr, { switchToSellMax = false } = {}) {
+    async function loadToken(rawAddr, { switchToSellMax = false, updateUrl = true } = {}) {
       const addr = (rawAddr || "").trim().toLowerCase();
       if (!isAddress(addr)) {
         showAlertText(errorBox, "Paste a valid 0x ERC-20 token contract address.");
@@ -1265,6 +2025,7 @@
         invalidateQuote();
         tokenInput.value = addr;
         tokenSym.textContent = meta.symbol;
+        tokenAvatar.textContent = meta.symbol === "USDG" ? "$" : meta.symbol.slice(0, 2).toUpperCase();
         tokenAddrShort.textContent = shortAddr(addr);
         tokenPill.style.display = "flex";
         tokenStatus.textContent = `${meta.symbol} (${meta.decimals} dec)`;
@@ -1274,9 +2035,11 @@
           baseSelect.value = "ETH";
         }
 
-        const u = new URL(window.location.href);
-        u.searchParams.set("token", addr);
-        window.history.replaceState({}, "", u);
+        if (updateUrl) {
+          const u = new URL(window.location.href);
+          u.searchParams.set("token", addr);
+          window.history.replaceState({}, "", u);
+        }
 
         await refreshBalances();
         if (loadSeq !== state.tokenLoadSeq) return;
@@ -1315,8 +2078,9 @@
       swapBtn.classList.toggle("sell-cta", !isBuy);
 
       spendLabel.textContent = isBuy
-        ? `Spend ${state.baseKey} → Buy ${state.target.symbol}`
-        : `Sell ${state.target.symbol} → Receive ${state.baseKey}`;
+        ? `You Pay (${state.baseKey})`
+        : `You Sell (${state.target.symbol})`;
+      quoteOutSym.textContent = isBuy ? state.target.symbol : state.baseKey;
       baseSelect.title = isBuy ? "Currency to spend" : "Currency to receive";
 
       presetsEl.textContent = "";
@@ -1489,7 +2253,9 @@
           },
         };
 
-        quoteOut.textContent = `${formatUnits(data.amountOut, outMeta.decimals, 6)} ${outMeta.symbol}`;
+        quoteOut.textContent = formatUnits(data.amountOut, outMeta.decimals, 6);
+        quoteOutSym.textContent = outMeta.symbol;
+
         if (
           data.minAmountOut !== null &&
           data.minAmountOut !== undefined &&
@@ -1608,7 +2374,7 @@
         amountInput.value = "";
         state.exactAmountInRaw = null;
         invalidateQuote();
-        state.dustLoaded = false; // Re-scan next time drawer opens
+        state.dustLoaded = false;
         resetQuoteDisplay();
         await refreshBalances();
       } catch (err) {
@@ -1654,6 +2420,7 @@
     }
 
     async function openDrawer() {
+      if (state.view !== "terminal") setView("terminal");
       state.drawerOpen = true;
       drawerBackdrop.classList.add("open");
       document.body.style.overflow = "hidden";
@@ -1720,7 +2487,7 @@
         box.textContent = "Connect your wallet to auto-scan sweepable ERC-20 tokens (ETH, WETH, USDG, and tokenized stocks are excluded).";
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "connect-btn";
+        btn.className = "nav-primary-btn";
         btn.style.marginTop = "14px";
         btn.textContent = "Connect Wallet";
         btn.onclick = connectWallet;
@@ -1823,7 +2590,7 @@
         loadBtn.disabled = state.busy || isSwept;
         loadBtn.onclick = () => {
           closeDrawer();
-          loadToken(token.address, { switchToSellMax: true });
+          loadToken(token.address, { switchToSellMax: true, updateUrl: true });
         };
 
         const sweepOneBtn = document.createElement("button");
@@ -2025,6 +2792,12 @@
     // =========================================================================
     // EVENTS
     // =========================================================================
+    themeToggleBtn.onclick = () => applyTheme(state.theme === "dark" ? "light" : "dark");
+    navLaunchBtn.onclick = () => setView("terminal");
+    heroStartBtn.onclick = () => setView("terminal");
+    heroDustBtn.onclick = () => openDrawer();
+    brandHomeBtn.onclick = () => setView("landing");
+
     connectBtn.onclick = connectWallet;
     walletBtn.onclick = openDrawer;
     openSweeperChip.onclick = openDrawer;
@@ -2079,13 +2852,13 @@
       stopSweepBtn.textContent = "Stopping...";
     };
 
-    loadTokenBtn.onclick = () => loadToken(tokenInput.value);
+    loadTokenBtn.onclick = () => loadToken(tokenInput.value, { updateUrl: true });
     tokenInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") loadToken(tokenInput.value);
+      if (e.key === "Enter") loadToken(tokenInput.value, { updateUrl: true });
     });
 
     document.querySelectorAll("[data-quick]").forEach((btn) => {
-      btn.onclick = () => loadToken(btn.dataset.quick);
+      btn.onclick = () => loadToken(btn.dataset.quick, { updateUrl: true });
     });
 
     shareBtn.onclick = async () => {
@@ -2162,9 +2935,12 @@
     // =========================================================================
     // INIT
     // =========================================================================
+    initTheme();
     const urlToken = new URLSearchParams(window.location.search).get("token");
+    const hasDeepLink = isAddress(urlToken);
+    setView(hasDeepLink ? "terminal" : "landing");
     renderModeUI();
-    loadToken(isAddress(urlToken) ? urlToken : BASES.USDG.address);
+    loadToken(hasDeepLink ? urlToken : BASES.USDG.address, { updateUrl: hasDeepLink });
   </script>
 </body>
 </html>
